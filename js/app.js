@@ -15,7 +15,7 @@
     return `${yyyy}-${mm}-${dd}`;
   }
 
-  // Auto Reference Number Generator (e.g. EPEPI261106-01, EPEQT261106-01, EPETI261106-01, EPEDN261117-01, EPEDO261117-01)
+  // Auto Reference Number Generator (e.g. EPEPI261106-01, EPEQT261106-01, EPETI261106-01, EPEDN261117-01)
   function generateRefNumber(docType, dateVal, seq) {
     let prefix = "EPEPI";
     if (docType === "QUOTATION") {
@@ -24,8 +24,6 @@
       prefix = "EPETI";
     } else if (docType === "DELIVERY NOTE") {
       prefix = "EPEDN";
-    } else if (docType === "DELIVERY ORDER") {
-      prefix = "EPEDO";
     }
 
     let dateCode = "261117";
@@ -89,6 +87,7 @@
     items: [
       {
         no: 1,
+        item: "Three Phase Hybrid Inverter",
         model: "AlphaESS Smile-G3-T10-INV",
         desc: "AlphaESS Smile-G3-T10-INV 10kW Three Phase Hybrid Inverter with Smart Energy Management System",
         serialNo: "ALPH-G3-26110019",
@@ -98,6 +97,7 @@
       },
       {
         no: 2,
+        item: "LiFePO4 Battery Module",
         model: "AlphaESS SMILE-G3-BAT-8.2P",
         desc: "AlphaESS SMILE-G3-BAT-8.2P High Voltage LiFePO4 Battery Module (8.2kWh, 90% DoD)",
         serialNo: "BAT-82P-26090144, BAT-82P-26090145",
@@ -107,6 +107,7 @@
       },
       {
         no: 3,
+        item: "Commercial String Inverter",
         model: "SINENG SP-125K-H1",
         desc: "SINENG SP-125K-H1 125kW Commercial String Inverter 1500V DC with Smart IV Curve Diagnosis",
         serialNo: "SNG-SP125K-883201",
@@ -116,6 +117,7 @@
       },
       {
         no: 4,
+        item: "BoS & Surge Protection Kit",
         model: "BoS Kit (SPD & Isolators)",
         desc: "Complete DC Surge Protection, Type II SPD, DC Isolators and Balance of System (BoS) Kit",
         serialNo: "BOS-KIT-2026-90",
@@ -158,6 +160,7 @@
     items: [
       {
         no: 1,
+        item: "",
         model: "",
         desc: "",
         serialNo: "",
@@ -248,10 +251,15 @@
         const parsed = JSON.parse(saved);
         invoiceData = Object.assign({}, defaultInvoiceData, parsed);
         invoiceData.settings = Object.assign({}, defaultInvoiceData.settings, parsed.settings || {});
-        if (!invoiceData.docType) invoiceData.docType = "PROFORMA INVOICE";
+        if (!invoiceData.docType || invoiceData.docType === "DELIVERY ORDER") {
+          invoiceData.docType = "PROFORMA INVOICE";
+        }
         if (!invoiceData.meta) invoiceData.meta = Object.assign({}, defaultInvoiceData.meta);
         if (!invoiceData.meta.refSeq) invoiceData.meta.refSeq = "01";
         if (!invoiceData.meta.date) invoiceData.meta.date = getTodayDateString();
+        if (invoiceData.meta.refNo && invoiceData.meta.refNo.startsWith("EPEDO")) {
+          invoiceData.meta.refNo = generateRefNumber(invoiceData.docType, invoiceData.meta.date, invoiceData.meta.refSeq);
+        }
 
         // Clear legacy sample customer data if present in localStorage
         if (invoiceData.customer && (
@@ -336,6 +344,7 @@
         }
         if (Array.isArray(invoiceData.items)) {
           invoiceData.items.forEach(it => {
+            if (it.item === undefined) it.item = "";
             if (it.model === undefined) it.model = "";
             if (it.serialNo === undefined) it.serialNo = "";
           });
@@ -417,7 +426,7 @@
         invoiceData.customer = { name: "", vatNo: "", address: "", phoneNo: "", email: "" };
         invoiceData.delivery = { collectorName: "", nicNumber: "", collectionDate: "", collectionTime: "", vehicleNo: "" };
         invoiceData.items = [
-          { no: 1, model: "", desc: "", serialNo: "", unit: "Nos", rate: 0, qty: 1 }
+          { no: 1, item: "", model: "", desc: "", serialNo: "", unit: "Nos", rate: 0, qty: 1 }
         ];
         invoiceData.financials.paid = 0;
         invoiceData.meta.yourRef = "";
@@ -487,19 +496,11 @@
   // Render Editor Form Fields
   function renderForm() {
     const isDeliveryNote = (invoiceData.docType === "DELIVERY NOTE");
-    const isDeliveryOrder = (invoiceData.docType === "DELIVERY ORDER");
-    const isDelivery = isDeliveryNote || isDeliveryOrder;
 
     // Document Title in Header
     const titleEl = document.getElementById("editorHeaderTitle");
     if (titleEl) {
-      if (isDeliveryNote) {
-        titleEl.textContent = "Delivery Note Editor";
-      } else if (isDeliveryOrder) {
-        titleEl.textContent = "Delivery Order Editor";
-      } else {
-        titleEl.textContent = "Invoice Editor";
-      }
+      titleEl.textContent = isDeliveryNote ? "Delivery Note Editor" : "Invoice Editor";
     }
 
     // Document Type & Meta Fields
@@ -518,18 +519,18 @@
     setInputValue("inputCustPhone", invoiceData.customer.phoneNo);
     setInputValue("inputCustEmail", invoiceData.customer.email);
 
-    // Section Visibility Toggles (Hide financial/banking/terms for delivery notes & orders)
+    // Section Visibility Toggles (Hide financial/banking/terms for delivery note)
     const secTax = document.getElementById("sectionTaxPayment");
     const secDeliverySummary = document.getElementById("sectionDeliverySummary");
     const secBank = document.getElementById("sectionBankAccounts");
     const secTerms = document.getElementById("sectionTermsConditions");
     const secDelivery = document.getElementById("sectionDeliveryDetails");
 
-    if (secTax) secTax.style.display = isDelivery ? "none" : "block";
-    if (secDeliverySummary) secDeliverySummary.style.display = isDelivery ? "block" : "none";
-    if (secBank) secBank.style.display = isDelivery ? "none" : "block";
-    if (secTerms) secTerms.style.display = isDelivery ? "none" : "block";
-    if (secDelivery) secDelivery.style.display = isDelivery ? "block" : "none";
+    if (secTax) secTax.style.display = isDeliveryNote ? "none" : "block";
+    if (secDeliverySummary) secDeliverySummary.style.display = isDeliveryNote ? "block" : "none";
+    if (secBank) secBank.style.display = isDeliveryNote ? "none" : "block";
+    if (secTerms) secTerms.style.display = isDeliveryNote ? "none" : "block";
+    if (secDelivery) secDelivery.style.display = isDeliveryNote ? "block" : "none";
 
     // Financial Options
     const vatCheckbox = document.getElementById("chkEnableVat");
@@ -593,7 +594,6 @@
     container.innerHTML = "";
 
     const isDeliveryNote = (invoiceData.docType === "DELIVERY NOTE");
-    const isDeliveryOrder = (invoiceData.docType === "DELIVERY ORDER");
 
     invoiceData.items.forEach((item, index) => {
       const itemRowAmount = (Number(item.rate) || 0) * (Number(item.qty) || 0);
@@ -602,7 +602,7 @@
       div.className = "item-card";
 
       if (isDeliveryNote) {
-        // DELIVERY NOTE Item Layout: NO, MODEL, QTY, SERIAL NUMBERS
+        // DELIVERY NOTE Item Layout: NO, ITEM, MODEL, QTY, SERIAL NUMBERS
         div.innerHTML = `
           <div class="item-card-header">
             <span class="item-badge">#${index + 1}</span>
@@ -611,9 +611,15 @@
               <button type="button" class="item-btn-remove" onclick="window.EximiusApp.removeItem(${index})" title="Delete item">Delete</button>
             </div>
           </div>
-          <div class="form-group">
-            <label>Model :</label>
-            <input type="text" value="${escapeHtml(item.model || item.desc || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'model', this.value)" placeholder="e.g. AlphaESS Smile-G3-T10-INV" />
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>Item :</label>
+              <input type="text" value="${escapeHtml(item.item || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'item', this.value)" placeholder="e.g. Hybrid Inverter" />
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Model :</label>
+              <input type="text" value="${escapeHtml(item.model || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'model', this.value)" placeholder="e.g. AlphaESS Smile-G3-T10-INV" />
+            </div>
           </div>
           <div class="form-row">
             <div class="form-group" style="flex: 1;">
@@ -624,31 +630,6 @@
               <label>Serial Numbers :</label>
               <input type="text" value="${escapeHtml(item.serialNo || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'serialNo', this.value)" placeholder="e.g. ALPH-G3-26110019, ALPH-G3-26110020" />
             </div>
-          </div>
-        `;
-      } else if (isDeliveryOrder) {
-        // DELIVERY ORDER Item Layout: NO, MODEL, DESCRIPTION, QTY
-        div.innerHTML = `
-          <div class="item-card-header">
-            <span class="item-badge">#${index + 1}</span>
-            <div class="item-actions">
-              <button type="button" class="btn btn-sm btn-secondary" onclick="window.EximiusApp.duplicateItem(${index})" title="Duplicate">Clone</button>
-              <button type="button" class="item-btn-remove" onclick="window.EximiusApp.removeItem(${index})" title="Delete item">Delete</button>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group" style="flex: 2;">
-              <label>Model :</label>
-              <input type="text" value="${escapeHtml(item.model || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'model', this.value)" placeholder="e.g. AlphaESS Smile-G3-T10-INV" />
-            </div>
-            <div class="form-group" style="flex: 1;">
-              <label>Qty :</label>
-              <input type="number" min="1" step="1" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Description :</label>
-            <textarea rows="2" oninput="window.EximiusApp.updateItemProp(${index}, 'desc', this.value)" placeholder="Enter item description...">${escapeHtml(item.desc || '')}</textarea>
           </div>
         `;
       } else {
@@ -975,8 +956,7 @@
 
     const docType = invoiceData.docType || "PROFORMA INVOICE";
     const isDeliveryNote = (docType === "DELIVERY NOTE");
-    const isDeliveryOrder = (docType === "DELIVERY ORDER");
-    const isDelivery = isDeliveryNote || isDeliveryOrder;
+    const isDelivery = isDeliveryNote;
 
     // Background Image Handling
     const sheet = document.getElementById("invoiceDocument");
@@ -1034,10 +1014,11 @@
 
     if (thead && tbody) {
       if (isDeliveryNote) {
-        // DELIVERY NOTE: NO, MODEL, QTY, SERIAL NUMBERS
+        // DELIVERY NOTE: NO, ITEM, MODEL, QTY, SERIAL NUMBERS
         thead.innerHTML = `
           <tr>
             <th class="col-dn-no">NO</th>
+            <th class="col-dn-item">ITEM</th>
             <th class="col-dn-model">MODEL</th>
             <th class="col-dn-qty">QTY</th>
             <th class="col-dn-serial">SERIAL NUMBERS</th>
@@ -1048,30 +1029,10 @@
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td class="col-dn-no">${String(idx + 1).padStart(2, '0')}</td>
-            <td class="col-dn-model">${escapeHtml(item.model || item.desc || '')}</td>
+            <td class="col-dn-item">${escapeHtml(item.item || '')}</td>
+            <td class="col-dn-model">${escapeHtml(item.model || '')}</td>
             <td class="col-dn-qty">${item.qty !== undefined ? item.qty : 1}</td>
             <td class="col-dn-serial">${escapeHtml(item.serialNo || '')}</td>
-          `;
-          tbody.appendChild(tr);
-        });
-      } else if (isDeliveryOrder) {
-        // DELIVERY ORDER: NO, MODEL, DESCRIPTION, QTY
-        thead.innerHTML = `
-          <tr>
-            <th class="col-do-no">NO</th>
-            <th class="col-do-model">MODEL</th>
-            <th class="col-do-desc">DESCRIPTION</th>
-            <th class="col-do-qty">QTY</th>
-          </tr>
-        `;
-        tbody.innerHTML = "";
-        invoiceData.items.forEach((item, idx) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td class="col-do-no">${String(idx + 1).padStart(2, '0')}</td>
-            <td class="col-do-model">${escapeHtml(item.model || '')}</td>
-            <td class="col-do-desc">${escapeHtml(item.desc || '')}</td>
-            <td class="col-do-qty">${item.qty !== undefined ? item.qty : 1}</td>
           `;
           tbody.appendChild(tr);
         });
@@ -1272,6 +1233,12 @@
       try {
         const imported = JSON.parse(event.target.result);
         invoiceData = Object.assign({}, defaultInvoiceData, imported);
+        if (!invoiceData.docType || invoiceData.docType === "DELIVERY ORDER") {
+          invoiceData.docType = "PROFORMA INVOICE";
+          if (invoiceData.meta && invoiceData.meta.refNo && invoiceData.meta.refNo.startsWith("EPEDO")) {
+            invoiceData.meta.refNo = generateRefNumber(invoiceData.docType, invoiceData.meta.date, invoiceData.meta.refSeq);
+          }
+        }
 
         // Migrate legacy banks object {bank1, bank2, bank3} to array if imported
         if (invoiceData.banks && !Array.isArray(invoiceData.banks)) {
@@ -1302,6 +1269,14 @@
           });
         }
 
+        if (Array.isArray(invoiceData.items)) {
+          invoiceData.items.forEach(it => {
+            if (it.item === undefined) it.item = "";
+            if (it.model === undefined) it.model = "";
+            if (it.serialNo === undefined) it.serialNo = "";
+          });
+        }
+
         saveData();
         renderForm();
         updateCalculationsAndPreview();
@@ -1319,6 +1294,7 @@
     addItem: function () {
       invoiceData.items.push({
         no: invoiceData.items.length + 1,
+        item: "",
         model: "",
         desc: "",
         serialNo: "",
@@ -1334,7 +1310,7 @@
     removeItem: function (idx) {
       if (invoiceData.items.length <= 1) {
         // Clear instead of removing last item
-        invoiceData.items[0] = { no: 1, model: "", desc: "", serialNo: "", unit: "Nos", rate: 0, qty: 1 };
+        invoiceData.items[0] = { no: 1, item: "", model: "", desc: "", serialNo: "", unit: "Nos", rate: 0, qty: 1 };
       } else {
         invoiceData.items.splice(idx, 1);
       }
