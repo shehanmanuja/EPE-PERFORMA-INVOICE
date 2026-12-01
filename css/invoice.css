@@ -291,14 +291,21 @@
   font-weight: 500;
 }
 
-/* Delivery Note Columns (NO, MODEL, QTY, SERIAL NUMBERS) */
+/* Delivery Note Columns (NO, ITEM, MODEL, QTY, SERIAL NUMBERS) */
 .col-dn-no {
-  width: 6%;
+  width: 5.5%;
   text-align: center;
 }
 
+.col-dn-item {
+  width: 22.5%;
+  text-align: left;
+  word-break: break-word;
+  line-height: 1.32;
+}
+
 .col-dn-model {
-  width: 28%;
+  width: 22%;
   text-align: left;
   word-break: break-word;
   line-height: 1.32;
@@ -306,43 +313,16 @@
 }
 
 .col-dn-qty {
-  width: 8%;
+  width: 7%;
   text-align: center;
   font-weight: 600;
 }
 
 .col-dn-serial {
-  width: 58%;
+  width: 43%;
   text-align: left;
   word-break: break-word;
   line-height: 1.32;
-}
-
-/* Delivery Order Columns (NO, MODEL, DESCRIPTION, QTY) */
-.col-do-no {
-  width: 6%;
-  text-align: center;
-}
-
-.col-do-model {
-  width: 26%;
-  text-align: left;
-  word-break: break-word;
-  line-height: 1.32;
-  font-weight: 600;
-}
-
-.col-do-desc {
-  width: 60%;
-  text-align: left;
-  word-break: break-word;
-  line-height: 1.32;
-}
-
-.col-do-qty {
-  width: 8%;
-  text-align: center;
-  font-weight: 600;
 }
 
 /* Empty filler rows */
