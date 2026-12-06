@@ -15,15 +15,182 @@
     return `${yyyy}-${mm}-${dd}`;
   }
 
-  // Auto Reference Number Generator (e.g. EPEPI261106-01, EPEQT261106-01, EPETI261106-01, EPEDN261117-01)
+  // Configuration for Logistics / Warehouse / Request Document Types (No Signatures)
+  const LOGISTICS_DOC_CONFIGS = {
+    "GOODS DISPATCH NOTE": {
+      prefix: "EPEGD",
+      editorTitle: "Goods Dispatch Note Editor",
+      partyCardTitle: "Customer / Recipient Information",
+      partyNameLabel: "Customer / Recipient Name :",
+      detailsTitle: "Dispatch Details",
+      introText: "The following goods have been dispatched as per the details below:",
+      lastColHeader: "SERIAL NUMBERS",
+      lastColProp: "serialNo",
+      lastColEditorLabel: "Serial Numbers :",
+      lastColPlaceholder: "e.g. ALPH-G3-26110019, ALPH-G3-26110020",
+      fields: [
+        { key: "dispatchFrom", label: "Dispatch From (Store)", placeholder: "e.g. Eximius Main Warehouse" },
+        { key: "siteLocation", label: "Delivery / Site Location", placeholder: "e.g. Colombo 07 Project Site" },
+        { key: "orderRef", label: "Order / PO Reference", placeholder: "e.g. EPEPO261206-01" },
+        { key: "dispatchedBy", label: "Dispatched By", placeholder: "e.g. Storekeeper Name" },
+        { key: "driverName", label: "Driver / Carrier Name", placeholder: "e.g. A. M. Sunil Fernando" },
+        { key: "vehicleNo", label: "Vehicle Number", placeholder: "e.g. WP CAB-4821" },
+        { key: "dispatchDate", label: "Dispatch Date", placeholder: "e.g. 06/12/2026" },
+        { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional dispatch remarks" }
+      ],
+      defaultNote: "a) Goods should be inspected upon arrival at the site or store.\nb) Any discrepancy or transit damage must be reported within 24 hours.\nc) A copy of this Goods Dispatch Note must accompany the delivery."
+    },
+    "GOODS RECEIVE NOTE": {
+      prefix: "EPEGR",
+      editorTitle: "Goods Receive Note Editor",
+      partyCardTitle: "Supplier / Vendor Information",
+      partyNameLabel: "Supplier / Vendor Name :",
+      detailsTitle: "Goods Receiving Details",
+      introText: "The following goods have been received into our store/warehouse:",
+      lastColHeader: "SERIAL NUMBERS",
+      lastColProp: "serialNo",
+      lastColEditorLabel: "Serial Numbers :",
+      lastColPlaceholder: "e.g. ALPH-G3-26110019, ALPH-G3-26110020",
+      fields: [
+        { key: "poRef", label: "Purchase Order No", placeholder: "e.g. EPEPO261206-01" },
+        { key: "supplierInvNo", label: "Supplier Invoice / DO No", placeholder: "e.g. INV-2026-884" },
+        { key: "storeLocation", label: "Receiving Store / Warehouse", placeholder: "e.g. Eximius Main Warehouse" },
+        { key: "receivedDate", label: "Received Date", placeholder: "e.g. 06/12/2026" },
+        { key: "receivedBy", label: "Received & Inspected By", placeholder: "e.g. Warehouse Officer" },
+        { key: "conditionStatus", label: "Inspection Status", placeholder: "e.g. Good Condition / Verified" },
+        { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Shortages, damages, or inspection remarks" }
+      ],
+      defaultNote: "a) All items were physically counted and inspected upon receipt.\nb) Serial numbers recorded above are logged into warehouse inventory.\nc) Any damaged or short-supplied items are noted under Remarks."
+    },
+    "GOODS RETURNED NOTE": {
+      prefix: "EPERN",
+      editorTitle: "Goods Returned Note Editor",
+      partyCardTitle: "Customer / Site / Party Information",
+      partyNameLabel: "Returned From / Party Name :",
+      detailsTitle: "Goods Return Details",
+      introText: "The following goods have been returned and recorded as detailed below:",
+      lastColHeader: "SERIAL NUMBERS",
+      lastColProp: "serialNo",
+      lastColEditorLabel: "Serial Numbers :",
+      lastColPlaceholder: "e.g. ALPH-G3-26110019",
+      fields: [
+        { key: "origDispatchRef", label: "Original Dispatch / Inv Ref", placeholder: "e.g. EPEGD261206-01" },
+        { key: "projectSite", label: "Project / Site Name", placeholder: "e.g. Kandy 50kW Project" },
+        { key: "returnedBy", label: "Returned By", placeholder: "e.g. Site Engineer / Client" },
+        { key: "returnStore", label: "Return Store / Location", placeholder: "e.g. Eximius Main Warehouse" },
+        { key: "returnDate", label: "Return Date", placeholder: "e.g. 06/12/2026" },
+        { key: "returnReason", label: "Reason for Return", placeholder: "e.g. Unused excess material / Faulty unit" },
+        { key: "itemCondition", label: "Item Condition", placeholder: "e.g. Good / Resalable / Under Inspection" },
+        { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional condition or return remarks" }
+      ],
+      defaultNote: "a) Returned goods have been inspected for physical condition and completeness.\nb) Faulty or damaged items are segregated for technical evaluation.\nc) Stock balances will be updated upon verification."
+    },
+    "GOODS TRANSFER NOTE": {
+      prefix: "EPEGT",
+      editorTitle: "Goods Transfer Note Editor",
+      partyCardTitle: "Receiving Branch / Site Contact",
+      partyNameLabel: "Recipient / Branch Name :",
+      detailsTitle: "Stock Transfer Details",
+      introText: "The following goods are transferred between locations as detailed below:",
+      lastColHeader: "SERIAL NUMBERS",
+      lastColProp: "serialNo",
+      lastColEditorLabel: "Serial Numbers :",
+      lastColPlaceholder: "e.g. ALPH-G3-26110019",
+      fields: [
+        { key: "transferFrom", label: "Transfer From (Source)", placeholder: "e.g. Colombo Main Store" },
+        { key: "transferTo", label: "Transfer To (Destination)", placeholder: "e.g. Kandy Regional Store / Site" },
+        { key: "transferReason", label: "Transfer Reason", placeholder: "e.g. Stock replenishment / Site allocation" },
+        { key: "transferDate", label: "Transfer Date", placeholder: "e.g. 06/12/2026" },
+        { key: "dispatchedBy", label: "Dispatched By", placeholder: "e.g. Storekeeper Name" },
+        { key: "carrierName", label: "Transported / Carried By", placeholder: "e.g. Driver Name / Courier" },
+        { key: "vehicleNo", label: "Vehicle Number", placeholder: "e.g. WP CAB-4821" },
+        { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional transfer remarks" }
+      ],
+      defaultNote: "a) Both source and destination store records must be updated upon transfer.\nb) Receiving location should verify quantities and serial numbers on arrival.\nc) Report any transit variance immediately to inventory control."
+    },
+    "GOODS ISSUANCE NOTE": {
+      prefix: "EPEGI",
+      editorTitle: "Goods Issuance Note Editor",
+      partyCardTitle: "Project / Department / Recipient Info",
+      partyNameLabel: "Issued To (Client / Project) :",
+      detailsTitle: "Goods Issuance Details",
+      introText: "The following goods have been issued from the store for the specified project/department:",
+      lastColHeader: "SERIAL NUMBERS",
+      lastColProp: "serialNo",
+      lastColEditorLabel: "Serial Numbers :",
+      lastColPlaceholder: "e.g. ALPH-G3-26110019",
+      fields: [
+        { key: "mrRef", label: "Material Request Ref", placeholder: "e.g. EPEMR261206-01" },
+        { key: "projectJob", label: "Project / Job Name", placeholder: "e.g. Negombo 30kW Solar Installation" },
+        { key: "issuingStore", label: "Issuing Store", placeholder: "e.g. Eximius Main Warehouse" },
+        { key: "department", label: "Department / Team", placeholder: "e.g. Installation & Commissioning" },
+        { key: "issuedTo", label: "Issued To (Technician / Lead)", placeholder: "e.g. Mr. Ruwan Bandara" },
+        { key: "issuedBy", label: "Issued By (Storekeeper)", placeholder: "e.g. Warehouse Officer" },
+        { key: "issueDate", label: "Issue Date", placeholder: "e.g. 06/12/2026" },
+        { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional issuance remarks" }
+      ],
+      defaultNote: "a) Issued materials are strictly for the assigned project or job reference above.\nb) Unused items must be returned to the store with a Goods Returned Note.\nc) Serialized equipment remains under project accountability until handover."
+    },
+    "MATERIAL REQUEST FORM": {
+      prefix: "EPEMR",
+      editorTitle: "Material Request Form Editor",
+      partyCardTitle: "Project / Client / Site Information",
+      partyNameLabel: "Client / Project Name :",
+      detailsTitle: "Material Request Details",
+      introText: "Please arrange to supply/issue the following materials as per the requirements below:",
+      lastColHeader: "REMARKS",
+      lastColProp: "remarks",
+      lastColEditorLabel: "Remarks / Spec Note :",
+      lastColPlaceholder: "e.g. Required for main inverter panel",
+      fields: [
+        { key: "projectSite", label: "Project / Site Name", placeholder: "e.g. Galle 100kW Commercial Solar" },
+        { key: "department", label: "Department / Division", placeholder: "e.g. Engineering & Projects" },
+        { key: "requestedBy", label: "Requested By", placeholder: "e.g. Project Engineer" },
+        { key: "requiredDate", label: "Required By Date", placeholder: "e.g. 10/12/2026" },
+        { key: "priority", label: "Priority Level", placeholder: "e.g. Normal / Urgent / Critical" },
+        { key: "deliveryLocation", label: "Delivery / Site Location", placeholder: "e.g. Galle Project Site" },
+        { key: "purpose", label: "Purpose / Justification", placeholder: "e.g. New installation Phase 1" },
+        { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional material request remarks" }
+      ],
+      defaultNote: "a) Please check available warehouse stock prior to raising a Purchase Order.\nb) Urgent requests must include the Required By Date and project reference.\nc) Partial issuances should be noted against this Material Request Form."
+    }
+  };
+
+  function getLogisticsConfig(docType) {
+    return LOGISTICS_DOC_CONFIGS[docType] || null;
+  }
+
+  function ensureLogisticsBucket(docType) {
+    if (!invoiceData.logistics || typeof invoiceData.logistics !== "object") {
+      invoiceData.logistics = {};
+    }
+    const cfg = getLogisticsConfig(docType);
+    if (!cfg) return {};
+    if (!invoiceData.logistics[docType] || typeof invoiceData.logistics[docType] !== "object") {
+      invoiceData.logistics[docType] = { note: cfg.defaultNote };
+    }
+    if (invoiceData.logistics[docType].note === undefined) {
+      invoiceData.logistics[docType].note = cfg.defaultNote;
+    }
+    return invoiceData.logistics[docType];
+  }
+
+  // Auto Reference Number Generator (e.g. EPEPI261106-01, EPEQT261106-01, EPETI261106-01, EPEDN261117-01, EPEPO261117-01, EPEPR261117-01, EPEGD...)
   function generateRefNumber(docType, dateVal, seq) {
     let prefix = "EPEPI";
-    if (docType === "QUOTATION") {
+    const logCfg = getLogisticsConfig(docType);
+    if (logCfg) {
+      prefix = logCfg.prefix;
+    } else if (docType === "QUOTATION") {
       prefix = "EPEQT";
     } else if (docType === "TAX INVOICE") {
       prefix = "EPETI";
     } else if (docType === "DELIVERY NOTE") {
       prefix = "EPEDN";
+    } else if (docType === "PURCHASE ORDER") {
+      prefix = "EPEPO";
+    } else if (docType === "PURCHASE RETURN") {
+      prefix = "EPEPR";
     }
 
     let dateCode = "261117";
@@ -84,6 +251,27 @@
       collectionTime: "14:30",
       vehicleNo: "WP CAB-4821"
     },
+    po: {
+      refQuotation: "EPEQT0113",
+      projectRef: "Nugegoda 20kW Rooftop Solar Project",
+      remarks: "Please ensure warranty certificate and datasheet are attached.",
+      contact01: "Mr. Kasun Perera (+94 77 234 5678)",
+      contact02: "Mr. Nuwan Silva (+94 71 876 5432)",
+      deliveryLocation: "Eximius Main Warehouse",
+      deliveryAddress: "No. 45/2, Nawala Road, Nugegoda",
+      deliveryDate: "Within 7 Days"
+    },
+    pr: {
+      origRef: "EPEPO261105-01",
+      grnRef: "GRN-2026-089",
+      reason: "Defective unit observed during pre-commissioning test",
+      action: "Replacement / Credit Note",
+      remarks: "Unit packed in original box with all accessories.",
+      contact: "Mr. Kasun Perera (+94 77 234 5678)",
+      address: "No. 45/2, Nawala Road, Nugegoda",
+      returnDate: getTodayDateString(),
+      vehicle: "WP CAB-4821"
+    },
     items: [
       {
         no: 1,
@@ -128,6 +316,8 @@
     ],
     financials: {
       currencySymbol: "",
+      nbtEnabled: false,
+      nbtRate: 2,
       vatEnabled: true,
       vatRate: 18,
       paid: 0
@@ -157,6 +347,29 @@
       collectionTime: "",
       vehicleNo: ""
     },
+    po: {
+      refQuotation: "",
+      projectRef: "",
+      remarks: "",
+      contact01: "",
+      contact02: "",
+      deliveryLocation: "",
+      deliveryAddress: "",
+      deliveryDate: "",
+      note: "a) A copy of purchase order should be submitted to the site or store with the delivery note (Dispatch Note).\nb) The Performa Invoice should be submitted to the account department when the order is completed for payment.\nc) 30 days credit facility required for the payment."
+    },
+    pr: {
+      origRef: "",
+      grnRef: "",
+      reason: "",
+      action: "Credit Note / Replacement",
+      remarks: "",
+      contact: "",
+      address: "",
+      returnDate: "",
+      vehicle: "",
+      note: "a) Please issue a Credit Note or replacement against this Purchase Return within 07 working days.\nb) A signed copy of this Purchase Return should be handed over with the returned goods/dispatch.\nc) All returned items are accompanied by original packaging, accessories, and warranty documentation where applicable."
+    },
     items: [
       {
         no: 1,
@@ -164,13 +377,17 @@
         model: "",
         desc: "",
         serialNo: "",
+        remarks: "",
         unit: "Nos",
         rate: 0,
         qty: 1
       }
     ],
+    logistics: {},
     financials: {
       currencySymbol: "", // Left blank or prefix if desired
+      nbtEnabled: false,
+      nbtRate: 2,
       vatEnabled: true,
       vatRate: 18,
       paid: 0
@@ -342,11 +559,19 @@
             vehicleNo: ""
           };
         }
+        // Ensure purchase order / return / logistics details and financials defaults are initialized
+        invoiceData.po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
+        invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
+        if (!invoiceData.logistics || typeof invoiceData.logistics !== "object") {
+          invoiceData.logistics = {};
+        }
+        invoiceData.financials = Object.assign({}, defaultInvoiceData.financials, invoiceData.financials || {});
         if (Array.isArray(invoiceData.items)) {
           invoiceData.items.forEach(it => {
             if (it.item === undefined) it.item = "";
             if (it.model === undefined) it.model = "";
             if (it.serialNo === undefined) it.serialNo = "";
+            if (it.remarks === undefined) it.remarks = "";
           });
         }
 
@@ -413,6 +638,12 @@
         invoiceData.customer = JSON.parse(JSON.stringify(sampleSolarInvoiceData.customer));
         invoiceData.items = JSON.parse(JSON.stringify(sampleSolarInvoiceData.items));
         invoiceData.delivery = JSON.parse(JSON.stringify(sampleSolarInvoiceData.delivery));
+        invoiceData.po = Object.assign({}, defaultInvoiceData.po, sampleSolarInvoiceData.po, {
+          note: invoiceData.po && invoiceData.po.note ? invoiceData.po.note : defaultInvoiceData.po.note
+        });
+        invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, sampleSolarInvoiceData.pr, {
+          note: invoiceData.pr && invoiceData.pr.note ? invoiceData.pr.note : defaultInvoiceData.pr.note
+        });
         invoiceData.meta.yourRef = sampleSolarInvoiceData.meta.yourRef;
         invoiceData.financials.paid = sampleSolarInvoiceData.financials.paid;
         saveData();
@@ -425,8 +656,11 @@
       if (confirm("Clear all items and form fields?")) {
         invoiceData.customer = { name: "", vatNo: "", address: "", phoneNo: "", email: "" };
         invoiceData.delivery = { collectorName: "", nicNumber: "", collectionDate: "", collectionTime: "", vehicleNo: "" };
+        invoiceData.po = Object.assign({}, defaultInvoiceData.po);
+        invoiceData.pr = Object.assign({}, defaultInvoiceData.pr);
+        invoiceData.logistics = {};
         invoiceData.items = [
-          { no: 1, item: "", model: "", desc: "", serialNo: "", unit: "Nos", rate: 0, qty: 1 }
+          { no: 1, item: "", model: "", desc: "", serialNo: "", remarks: "", unit: "Nos", rate: 0, qty: 1 }
         ];
         invoiceData.financials.paid = 0;
         invoiceData.meta.yourRef = "";
@@ -495,17 +729,51 @@
 
   // Render Editor Form Fields
   function renderForm() {
-    const isDeliveryNote = (invoiceData.docType === "DELIVERY NOTE");
+    const docType = invoiceData.docType || "PROFORMA INVOICE";
+    const isDeliveryNote = (docType === "DELIVERY NOTE");
+    const isPurchaseOrder = (docType === "PURCHASE ORDER");
+    const isPurchaseReturn = (docType === "PURCHASE RETURN");
+    const logCfg = getLogisticsConfig(docType);
+    const isLogistics = Boolean(logCfg);
+    const isQtyOnlyDoc = isDeliveryNote || isLogistics;
 
     // Document Title in Header
     const titleEl = document.getElementById("editorHeaderTitle");
     if (titleEl) {
-      titleEl.textContent = isDeliveryNote ? "Delivery Note Editor" : "Invoice Editor";
+      if (logCfg) {
+        titleEl.textContent = logCfg.editorTitle;
+      } else if (isDeliveryNote) {
+        titleEl.textContent = "Delivery Note Editor";
+      } else if (isPurchaseOrder) {
+        titleEl.textContent = "Purchase Order Editor";
+      } else if (isPurchaseReturn) {
+        titleEl.textContent = "Purchase Return Editor";
+      } else {
+        titleEl.textContent = "Invoice Editor";
+      }
+    }
+
+    // Customer / Supplier Label in Editor
+    const custCardTitle = document.getElementById("customerCardTitle");
+    if (custCardTitle) {
+      if (logCfg) {
+        custCardTitle.textContent = logCfg.partyCardTitle;
+      } else {
+        custCardTitle.textContent = (isPurchaseOrder || isPurchaseReturn) ? "Supplier / Customer Information" : "Customer Information";
+      }
+    }
+    const lblCustName = document.getElementById("lblCustName");
+    if (lblCustName) {
+      if (logCfg) {
+        lblCustName.textContent = logCfg.partyNameLabel;
+      } else {
+        lblCustName.textContent = (isPurchaseOrder || isPurchaseReturn) ? "Supplier / Customer Name :" : "Customer Name :";
+      }
     }
 
     // Document Type & Meta Fields
     const selDoc = document.getElementById("selDocType");
-    if (selDoc) selDoc.value = invoiceData.docType || "PROFORMA INVOICE";
+    if (selDoc) selDoc.value = docType;
 
     setInputValue("inputRefNo", invoiceData.meta.refNo);
     setInputValue("inputRefSeq", invoiceData.meta.refSeq || "01");
@@ -519,20 +787,41 @@
     setInputValue("inputCustPhone", invoiceData.customer.phoneNo);
     setInputValue("inputCustEmail", invoiceData.customer.email);
 
-    // Section Visibility Toggles (Hide financial/banking/terms for delivery note)
+    // Section Visibility Toggles
     const secTax = document.getElementById("sectionTaxPayment");
+    const poNbtToggleRow = document.getElementById("poNbtToggleRow");
+    const poNbtAmountRow = document.getElementById("poNbtAmountRow");
+    const paidAmountRow = document.getElementById("paidAmountRow");
+    const balanceDueRow = document.getElementById("balanceDueRow");
     const secDeliverySummary = document.getElementById("sectionDeliverySummary");
     const secBank = document.getElementById("sectionBankAccounts");
     const secTerms = document.getElementById("sectionTermsConditions");
     const secDelivery = document.getElementById("sectionDeliveryDetails");
+    const secPoDetails = document.getElementById("sectionPoDetails");
+    const secPrDetails = document.getElementById("sectionPrDetails");
+    const secLogisticsDetails = document.getElementById("sectionLogisticsDetails");
 
-    if (secTax) secTax.style.display = isDeliveryNote ? "none" : "block";
-    if (secDeliverySummary) secDeliverySummary.style.display = isDeliveryNote ? "block" : "none";
-    if (secBank) secBank.style.display = isDeliveryNote ? "none" : "block";
-    if (secTerms) secTerms.style.display = isDeliveryNote ? "none" : "block";
+    if (secTax) secTax.style.display = isQtyOnlyDoc ? "none" : "block";
+    if (poNbtToggleRow) poNbtToggleRow.style.display = isPurchaseOrder ? "flex" : "none";
+    if (poNbtAmountRow) poNbtAmountRow.style.display = isPurchaseOrder ? "flex" : "none";
+    if (paidAmountRow) paidAmountRow.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn) ? "none" : "flex";
+    if (balanceDueRow) balanceDueRow.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn) ? "none" : "flex";
+    if (secDeliverySummary) secDeliverySummary.style.display = isQtyOnlyDoc ? "block" : "none";
+    if (secBank) secBank.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn) ? "none" : "block";
+    if (secTerms) secTerms.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn) ? "none" : "block";
     if (secDelivery) secDelivery.style.display = isDeliveryNote ? "block" : "none";
+    if (secPoDetails) secPoDetails.style.display = isPurchaseOrder ? "block" : "none";
+    if (secPrDetails) secPrDetails.style.display = isPurchaseReturn ? "block" : "none";
+    if (secLogisticsDetails) secLogisticsDetails.style.display = isLogistics ? "block" : "none";
+
+    if (logCfg) {
+      renderLogisticsEditor(docType, logCfg);
+    }
 
     // Financial Options
+    const nbtCheckbox = document.getElementById("chkEnableNbt");
+    if (nbtCheckbox) nbtCheckbox.checked = Boolean(invoiceData.financials.nbtEnabled);
+    setInputValue("inputNbtRate", invoiceData.financials.nbtRate !== undefined ? invoiceData.financials.nbtRate : 2);
     const vatCheckbox = document.getElementById("chkEnableVat");
     if (vatCheckbox) vatCheckbox.checked = invoiceData.financials.vatEnabled;
     setInputValue("inputVatRate", invoiceData.financials.vatRate);
@@ -553,6 +842,31 @@
       setInputValue("inputCollectionTime", invoiceData.delivery.collectionTime);
       setInputValue("inputVehicleNo", invoiceData.delivery.vehicleNo);
     }
+
+    // Purchase Order Details Fields
+    invoiceData.po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
+    setInputValue("inputPoRefQuotation", invoiceData.po.refQuotation);
+    setInputValue("inputPoProjectRef", invoiceData.po.projectRef);
+    setInputValue("inputPoRemarks", invoiceData.po.remarks);
+    setInputValue("inputPoContact01", invoiceData.po.contact01);
+    setInputValue("inputPoContact02", invoiceData.po.contact02);
+    setInputValue("inputPoDeliveryLocation", invoiceData.po.deliveryLocation);
+    setInputValue("inputPoDeliveryAddress", invoiceData.po.deliveryAddress);
+    setInputValue("inputPoDeliveryDate", invoiceData.po.deliveryDate);
+    setInputValue("inputPoNote", invoiceData.po.note);
+
+    // Purchase Return Details Fields
+    invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
+    setInputValue("inputPrOrigRef", invoiceData.pr.origRef);
+    setInputValue("inputPrGrnRef", invoiceData.pr.grnRef);
+    setInputValue("inputPrReason", invoiceData.pr.reason);
+    setInputValue("inputPrAction", invoiceData.pr.action);
+    setInputValue("inputPrRemarks", invoiceData.pr.remarks);
+    setInputValue("inputPrContact", invoiceData.pr.contact);
+    setInputValue("inputPrAddress", invoiceData.pr.address);
+    setInputValue("inputPrReturnDate", invoiceData.pr.returnDate);
+    setInputValue("inputPrVehicle", invoiceData.pr.vehicle);
+    setInputValue("inputPrNote", invoiceData.pr.note);
 
     // Render Banks Editor
     renderBanksEditor();
@@ -586,6 +900,57 @@
     if (el) el.value = val !== undefined ? val : "";
   }
 
+  // Render Dynamic Editor Fields for Logistics / Warehouse / Request Doc Types
+  function renderLogisticsEditor(docType, cfg) {
+    const titleEl = document.getElementById("logisticsCardTitle");
+    if (titleEl) titleEl.textContent = cfg.detailsTitle;
+
+    const bucket = ensureLogisticsBucket(docType);
+    const fieldsContainer = document.getElementById("logisticsFieldsEditor");
+    if (fieldsContainer) {
+      fieldsContainer.innerHTML = "";
+      cfg.fields.forEach(f => {
+        const group = document.createElement("div");
+        group.className = "form-group";
+
+        const lbl = document.createElement("label");
+        lbl.textContent = `${f.label} :`;
+        group.appendChild(lbl);
+
+        const inputEl = document.createElement(f.type === "textarea" ? "textarea" : "input");
+        if (f.type === "textarea") {
+          inputEl.rows = 2;
+        } else {
+          inputEl.type = "text";
+        }
+        inputEl.placeholder = f.placeholder || "";
+        inputEl.value = bucket[f.key] || "";
+        const handler = (e) => {
+          bucket[f.key] = e.target.value;
+          saveData();
+          updateCalculationsAndPreview();
+        };
+        inputEl.oninput = handler;
+        inputEl.onchange = handler;
+
+        group.appendChild(inputEl);
+        fieldsContainer.appendChild(group);
+      });
+    }
+
+    const noteEl = document.getElementById("inputLogisticsNote");
+    if (noteEl) {
+      noteEl.value = bucket.note !== undefined ? bucket.note : cfg.defaultNote;
+      const noteHandler = (e) => {
+        bucket.note = e.target.value;
+        saveData();
+        updateCalculationsAndPreview();
+      };
+      noteEl.oninput = noteHandler;
+      noteEl.onchange = noteHandler;
+    }
+  }
+
   // Render Items list in editor
   function renderItemsEditor() {
     const container = document.getElementById("itemsEditorList");
@@ -593,7 +958,11 @@
 
     container.innerHTML = "";
 
-    const isDeliveryNote = (invoiceData.docType === "DELIVERY NOTE");
+    const docType = invoiceData.docType || "PROFORMA INVOICE";
+    const isDeliveryNote = (docType === "DELIVERY NOTE");
+    const isPurchaseOrder = (docType === "PURCHASE ORDER");
+    const isPurchaseReturn = (docType === "PURCHASE RETURN");
+    const logCfg = getLogisticsConfig(docType);
 
     invoiceData.items.forEach((item, index) => {
       const itemRowAmount = (Number(item.rate) || 0) * (Number(item.qty) || 0);
@@ -629,6 +998,87 @@
             <div class="form-group" style="flex: 2.2;">
               <label>Serial Numbers :</label>
               <input type="text" value="${escapeHtml(item.serialNo || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'serialNo', this.value)" placeholder="e.g. ALPH-G3-26110019, ALPH-G3-26110020" />
+            </div>
+          </div>
+        `;
+      } else if (logCfg) {
+        // LOGISTICS / WAREHOUSE / REQUEST Item Layout: NO, ITEM, MODEL/SPEC, UNIT, QTY, SERIAL/REMARKS
+        const lastProp = logCfg.lastColProp || "serialNo";
+        div.innerHTML = `
+          <div class="item-card-header">
+            <span class="item-badge">#${index + 1}</span>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="window.EximiusApp.duplicateItem(${index})" title="Duplicate">Clone</button>
+              <button type="button" class="item-btn-remove" onclick="window.EximiusApp.removeItem(${index})" title="Delete item">Delete</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>Item :</label>
+              <input type="text" value="${escapeHtml(item.item || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'item', this.value)" placeholder="e.g. Hybrid Inverter" />
+            </div>
+            <div class="form-group" style="flex: 1.2;">
+              <label>Model / Specification :</label>
+              <input type="text" value="${escapeHtml(item.model || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'model', this.value)" placeholder="e.g. AlphaESS Smile-G3-T10-INV" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex: 0.9;">
+              <label>Unit :</label>
+              <input type="text" value="${escapeHtml(item.unit || 'Nos')}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="Nos, Set, m" />
+            </div>
+            <div class="form-group" style="flex: 0.9;">
+              <label>Qty :</label>
+              <input type="number" min="0" step="1" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
+            </div>
+            <div class="form-group" style="flex: 2.2;">
+              <label>${escapeHtml(logCfg.lastColEditorLabel)}</label>
+              <input type="text" value="${escapeHtml(item[lastProp] || '')}" oninput="window.EximiusApp.updateItemProp(${index}, '${lastProp}', this.value)" placeholder="${escapeHtml(logCfg.lastColPlaceholder)}" />
+            </div>
+          </div>
+        `;
+      } else if (isPurchaseOrder || isPurchaseReturn) {
+        // PURCHASE ORDER / PURCHASE RETURN Item Layout
+        const specLabel = isPurchaseReturn ? "Description / Return Reason" : "Item Specification";
+        const serialHtml = isPurchaseReturn ? `
+          <div class="form-group">
+            <label>Serial Number(s) (Optional)</label>
+            <input type="text" value="${escapeHtml(item.serialNo || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'serialNo', this.value)" placeholder="e.g. SNG-SN20PT-00192" />
+          </div>
+        ` : "";
+        div.innerHTML = `
+          <div class="item-card-header">
+            <span class="item-badge">#${index + 1}</span>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="window.EximiusApp.duplicateItem(${index})" title="Duplicate">Clone</button>
+              <button type="button" class="item-btn-remove" onclick="window.EximiusApp.removeItem(${index})" title="Delete item">Delete</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Item</label>
+            <input type="text" value="${escapeHtml(item.item || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'item', this.value)" placeholder="e.g. Sineng SN20PT" />
+          </div>
+          <div class="form-group">
+            <label>${specLabel}</label>
+            <textarea rows="2" oninput="window.EximiusApp.updateItemProp(${index}, 'desc', this.value)" placeholder="e.g. Sineng SN20PT 3 Phase Grid-Tied">${escapeHtml(item.desc || '')}</textarea>
+          </div>
+          ${serialHtml}
+          <div class="form-row">
+            <div class="form-group" style="flex: 1.2;">
+              <label>Unit</label>
+              <input type="text" value="${escapeHtml(item.unit || 'NOS')}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="NOS, Set, kW" />
+            </div>
+            <div class="form-group" style="flex: 2;">
+              <label>Unit Price (Rs.)</label>
+              <input type="number" step="0.01" value="${item.rate > 0 ? item.rate : ''}" oninput="window.EximiusApp.updateItemProp(${index}, 'rate', this.value)" placeholder="0.00" />
+            </div>
+            <div class="form-group" style="flex: 1.2;">
+              <label>Qty</label>
+              <input type="number" min="0" step="0.01" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
+            </div>
+            <div class="form-group" style="flex: 2;">
+              <label>Total Price (Rs.)</label>
+              <input type="text" readonly class="item-row-total" value="${formatMoney(itemRowAmount)}" style="background: #f1f5f9; color: #003b71; font-weight: 700; text-align: right;" />
             </div>
           </div>
         `;
@@ -813,7 +1263,50 @@
     bindInput("inputCollectionTime", invoiceData.delivery, "collectionTime");
     bindInput("inputVehicleNo", invoiceData.delivery, "vehicleNo");
 
+    // Purchase Order Details
+    invoiceData.po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
+    bindInput("inputPoRefQuotation", invoiceData.po, "refQuotation");
+    bindInput("inputPoProjectRef", invoiceData.po, "projectRef");
+    bindInput("inputPoRemarks", invoiceData.po, "remarks");
+    bindInput("inputPoContact01", invoiceData.po, "contact01");
+    bindInput("inputPoContact02", invoiceData.po, "contact02");
+    bindInput("inputPoDeliveryLocation", invoiceData.po, "deliveryLocation");
+    bindInput("inputPoDeliveryAddress", invoiceData.po, "deliveryAddress");
+    bindInput("inputPoDeliveryDate", invoiceData.po, "deliveryDate");
+    bindInput("inputPoNote", invoiceData.po, "note");
+
+    // Purchase Return Details
+    invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
+    bindInput("inputPrOrigRef", invoiceData.pr, "origRef");
+    bindInput("inputPrGrnRef", invoiceData.pr, "grnRef");
+    bindInput("inputPrReason", invoiceData.pr, "reason");
+    bindInput("inputPrAction", invoiceData.pr, "action");
+    bindInput("inputPrRemarks", invoiceData.pr, "remarks");
+    bindInput("inputPrContact", invoiceData.pr, "contact");
+    bindInput("inputPrAddress", invoiceData.pr, "address");
+    bindInput("inputPrReturnDate", invoiceData.pr, "returnDate");
+    bindInput("inputPrVehicle", invoiceData.pr, "vehicle");
+    bindInput("inputPrNote", invoiceData.pr, "note");
+
     // Financials
+    const nbtChk = document.getElementById("chkEnableNbt");
+    if (nbtChk) {
+      nbtChk.onchange = (e) => {
+        invoiceData.financials.nbtEnabled = e.target.checked;
+        saveData();
+        updateCalculationsAndPreview();
+      };
+    }
+
+    const nbtRate = document.getElementById("inputNbtRate");
+    if (nbtRate) {
+      nbtRate.oninput = (e) => {
+        invoiceData.financials.nbtRate = parseFloat(e.target.value) || 0;
+        saveData();
+        updateCalculationsAndPreview();
+      };
+    }
+
     const vatChk = document.getElementById("chkEnableVat");
     if (vatChk) {
       vatChk.onchange = (e) => {
@@ -900,17 +1393,25 @@
       totalQty += qty;
     });
 
+    const isPurchaseOrder = (invoiceData.docType === "PURCHASE ORDER");
+    const nbtAmount = (isPurchaseOrder && invoiceData.financials.nbtEnabled)
+      ? subtotal * ((Number(invoiceData.financials.nbtRate) || 0) / 100)
+      : 0;
+    const subtotalAfterNbt = subtotal + nbtAmount;
+    const vatBase = isPurchaseOrder ? subtotalAfterNbt : subtotal;
+
     let vatAmount = 0;
     if (invoiceData.financials.vatEnabled) {
-      vatAmount = subtotal * ((Number(invoiceData.financials.vatRate) || 0) / 100);
+      vatAmount = vatBase * ((Number(invoiceData.financials.vatRate) || 0) / 100);
     }
 
-    const grandTotal = subtotal + vatAmount;
+    const grandTotal = vatBase + vatAmount;
     const paid = Number(invoiceData.financials.paid) || 0;
     const balance = grandTotal - paid;
 
     // Update Summary in Form Editor
     setText("summarySubtotal", formatMoney(subtotal));
+    setText("summaryNbt", formatMoney(nbtAmount));
     setText("summaryVat", formatMoney(vatAmount));
     setText("summaryGrandTotal", formatMoney(grandTotal));
     setText("summaryBalance", formatMoney(balance));
@@ -919,6 +1420,8 @@
     // Render Preview Sheet
     renderPreview({
       subtotal,
+      nbtAmount,
+      subtotalAfterNbt,
       vatAmount,
       grandTotal,
       paid,
@@ -934,6 +1437,14 @@
 
   // Render the A4 sheet live preview
   function renderPreview(calcData) {
+    const docType = invoiceData.docType || "PROFORMA INVOICE";
+    const isDeliveryNote = (docType === "DELIVERY NOTE");
+    const isPurchaseOrder = (docType === "PURCHASE ORDER");
+    const isPurchaseReturn = (docType === "PURCHASE RETURN");
+    const logCfg = getLogisticsConfig(docType);
+    const isLogistics = Boolean(logCfg);
+    const isDelivery = isDeliveryNote || isLogistics;
+
     if (!calcData) {
       let subtotal = 0;
       let totalQty = 0;
@@ -941,11 +1452,18 @@
         subtotal += (Number(it.rate) || 0) * (Number(it.qty) || 0);
         totalQty += (Number(it.qty) || 0);
       });
-      const vat = invoiceData.financials.vatEnabled ? subtotal * ((invoiceData.financials.vatRate || 0) / 100) : 0;
-      const grandTotal = subtotal + vat;
+      const nbtAmount = (isPurchaseOrder && invoiceData.financials.nbtEnabled)
+        ? subtotal * ((Number(invoiceData.financials.nbtRate) || 0) / 100)
+        : 0;
+      const subtotalAfterNbt = subtotal + nbtAmount;
+      const vatBase = isPurchaseOrder ? subtotalAfterNbt : subtotal;
+      const vat = invoiceData.financials.vatEnabled ? vatBase * ((invoiceData.financials.vatRate || 0) / 100) : 0;
+      const grandTotal = vatBase + vat;
       const paid = Number(invoiceData.financials.paid) || 0;
       calcData = {
         subtotal,
+        nbtAmount,
+        subtotalAfterNbt,
         vatAmount: vat,
         grandTotal,
         paid,
@@ -953,10 +1471,6 @@
         totalQty
       };
     }
-
-    const docType = invoiceData.docType || "PROFORMA INVOICE";
-    const isDeliveryNote = (docType === "DELIVERY NOTE");
-    const isDelivery = isDeliveryNote;
 
     // Background Image Handling
     const sheet = document.getElementById("invoiceDocument");
@@ -1009,8 +1523,28 @@
     setText("prevCustEmail", invoiceData.customer.email || "");
 
     // Render Table Header & Table Body Dynamically
+    const poIntroLine = document.getElementById("poIntroLine");
+    const itemsTable = document.getElementById("prevItemsTable");
     const thead = document.getElementById("prevTableHead");
     const tbody = document.getElementById("prevTableBody");
+
+    if (poIntroLine) {
+      if (isPurchaseOrder) {
+        poIntroLine.style.display = "block";
+        poIntroLine.textContent = "We are Pleased to purchase the following goods from your Organization:";
+      } else if (isPurchaseReturn) {
+        poIntroLine.style.display = "block";
+        poIntroLine.textContent = "We are returning the following goods to your Organization:";
+      } else if (logCfg) {
+        poIntroLine.style.display = "block";
+        poIntroLine.textContent = logCfg.introText;
+      } else {
+        poIntroLine.style.display = "none";
+      }
+    }
+    if (itemsTable) {
+      itemsTable.classList.toggle("po-table", isPurchaseOrder || isPurchaseReturn);
+    }
 
     if (thead && tbody) {
       if (isDeliveryNote) {
@@ -1033,6 +1567,68 @@
             <td class="col-dn-model">${escapeHtml(item.model || '')}</td>
             <td class="col-dn-qty">${item.qty !== undefined ? item.qty : 1}</td>
             <td class="col-dn-serial">${escapeHtml(item.serialNo || '')}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else if (logCfg) {
+        // LOGISTICS / WAREHOUSE / REQUEST TABLE: NO, ITEM, MODEL / SPECIFICATION, UNIT, QTY, SERIAL NUMBERS / REMARKS
+        const lastProp = logCfg.lastColProp || "serialNo";
+        thead.innerHTML = `
+          <tr>
+            <th class="col-lg-no">NO</th>
+            <th class="col-lg-item">ITEM</th>
+            <th class="col-lg-model">MODEL / SPECIFICATION</th>
+            <th class="col-lg-unit">UNIT</th>
+            <th class="col-lg-qty">QTY</th>
+            <th class="col-lg-serial">${escapeHtml(logCfg.lastColHeader)}</th>
+          </tr>
+        `;
+        tbody.innerHTML = "";
+        invoiceData.items.forEach((item, idx) => {
+          const hasContent = (item.item && item.item.trim().length > 0) || (item.model && item.model.trim().length > 0);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="col-lg-no">${String(idx + 1).padStart(2, '0')}</td>
+            <td class="col-lg-item">${escapeHtml(item.item || '')}</td>
+            <td class="col-lg-model">${escapeHtml(item.model || '')}</td>
+            <td class="col-lg-unit">${hasContent ? escapeHtml(item.unit || 'Nos') : ''}</td>
+            <td class="col-lg-qty">${item.qty !== undefined ? item.qty : 1}</td>
+            <td class="col-lg-serial">${escapeHtml(item[lastProp] || '')}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else if (isPurchaseOrder || isPurchaseReturn) {
+        // PURCHASE ORDER / PURCHASE RETURN: Ref, Item, Item Specification / Description, Unit, Qty, Unit Price(Rs.), Total Price (Rs.)
+        const specHeader = isPurchaseReturn ? "Description / Reason" : "Item Specification";
+        thead.innerHTML = `
+          <tr>
+            <th class="col-po-ref">Ref</th>
+            <th class="col-po-item">Item</th>
+            <th class="col-po-spec">${specHeader}</th>
+            <th class="col-po-unit">Unit</th>
+            <th class="col-po-qty">Qty</th>
+            <th class="col-po-rate">Unit Price(Rs.)</th>
+            <th class="col-po-total">Total Price (Rs.)</th>
+          </tr>
+        `;
+        tbody.innerHTML = "";
+        invoiceData.items.forEach((item, idx) => {
+          const lineTotal = (Number(item.rate) || 0) * (Number(item.qty) || 0);
+          const hasContent = (item.item && item.item.trim().length > 0) || (item.desc && item.desc.trim().length > 0);
+          const hasRate = Number(item.rate) > 0;
+          const serialLine = (isPurchaseReturn && item.serialNo && item.serialNo.trim())
+            ? `<div class="pr-serial-sub">S/N: ${escapeHtml(item.serialNo.trim())}</div>`
+            : "";
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="col-po-ref">${idx + 1}</td>
+            <td class="col-po-item">${escapeHtml(item.item || '')}</td>
+            <td class="col-po-spec">${escapeHtml(item.desc || '')}${serialLine}</td>
+            <td class="col-po-unit">${(hasContent || hasRate) ? escapeHtml(item.unit || 'NOS') : ''}</td>
+            <td class="col-po-qty">${(hasContent || hasRate) ? (Number(item.qty) || 0).toFixed(2) : ''}</td>
+            <td class="col-po-rate">${hasRate ? formatMoney(item.rate) : ''}</td>
+            <td class="col-po-total">${lineTotal > 0 ? formatMoney(lineTotal) : ''}</td>
           `;
           tbody.appendChild(tr);
         });
@@ -1071,14 +1667,51 @@
     // Totals Section Handling
     const invTotalsSec = document.getElementById("invoiceTotalsSection");
     const delivTotalsSec = document.getElementById("deliveryTotalsSection");
+    const poTotalsSec = document.getElementById("poTotalsSection");
+    const prTotalsSec = document.getElementById("prTotalsSection");
 
     if (isDelivery) {
       if (invTotalsSec) invTotalsSec.style.display = "none";
       if (delivTotalsSec) delivTotalsSec.style.display = "block";
+      if (poTotalsSec) poTotalsSec.style.display = "none";
+      if (prTotalsSec) prTotalsSec.style.display = "none";
       setText("prevTotalQty", calcData.totalQty !== undefined ? calcData.totalQty : 0);
+    } else if (isPurchaseOrder) {
+      if (invTotalsSec) invTotalsSec.style.display = "none";
+      if (delivTotalsSec) delivTotalsSec.style.display = "none";
+      if (poTotalsSec) poTotalsSec.style.display = "flex";
+      if (prTotalsSec) prTotalsSec.style.display = "none";
+
+      const po = invoiceData.po || {};
+      const refQuotText = (po.refQuotation && po.refQuotation.trim()) ? `Ref Quotation - ${po.refQuotation.trim()}` : "";
+      setText("prevPoRefQuotation", refQuotText);
+
+      setText("prevPoSubTotal", formatMoney(calcData.subtotal));
+      setText("prevPoNbtLabel", `NBT ${invoiceData.financials.nbtRate !== undefined ? invoiceData.financials.nbtRate : 2}%`);
+      setText("prevPoNbtAmount", formatMoney(calcData.nbtAmount || 0));
+      setText("prevPoMidTotal", formatMoney(calcData.subtotalAfterNbt !== undefined ? calcData.subtotalAfterNbt : calcData.subtotal));
+      setText("prevPoVatLabel", `VAT ${invoiceData.financials.vatRate !== undefined ? invoiceData.financials.vatRate : 18}%`);
+      setText("prevPoVatAmount", formatMoney(calcData.vatAmount));
+      setText("prevPoGrandTotal", formatMoney(calcData.grandTotal));
+    } else if (isPurchaseReturn) {
+      if (invTotalsSec) invTotalsSec.style.display = "none";
+      if (delivTotalsSec) delivTotalsSec.style.display = "none";
+      if (poTotalsSec) poTotalsSec.style.display = "none";
+      if (prTotalsSec) prTotalsSec.style.display = "flex";
+
+      const pr = invoiceData.pr || {};
+      const origRefText = (pr.origRef && pr.origRef.trim()) ? `Ref Original PO / Inv - ${pr.origRef.trim()}` : "";
+      setText("prevPrOrigRefInline", origRefText);
+
+      setText("prevPrSubTotal", formatMoney(calcData.subtotal));
+      setText("prevPrVatLabel", `VAT(${invoiceData.financials.vatRate !== undefined ? invoiceData.financials.vatRate : 18}%)`);
+      setText("prevPrVatAmount", formatMoney(calcData.vatAmount));
+      setText("prevPrGrandTotal", formatMoney(calcData.grandTotal));
     } else {
       if (invTotalsSec) invTotalsSec.style.display = "block";
       if (delivTotalsSec) delivTotalsSec.style.display = "none";
+      if (poTotalsSec) poTotalsSec.style.display = "none";
+      if (prTotalsSec) prTotalsSec.style.display = "none";
 
       setText("prevTotal", formatMoney(calcData.subtotal));
       const vatLabel = document.getElementById("prevVatLabel");
@@ -1095,7 +1728,7 @@
     const bankBlock = document.getElementById("prevBankBlock");
     const paymentSection = document.getElementById("paymentSectionContainer");
 
-    if (isDelivery) {
+    if (isDelivery || isPurchaseOrder || isPurchaseReturn) {
       if (paymentSection) paymentSection.style.display = "none";
     } else {
       if (bankBlock) {
@@ -1155,13 +1788,19 @@
       }
     }
 
-    // Terms vs Delivery Details Section
+    // Terms vs Delivery Details vs Purchase Order / Return / Logistics Details Section
     const termsSection = document.getElementById("termsSectionContainer");
     const deliverySection = document.getElementById("deliveryDetailsSectionContainer");
+    const poDetailsSection = document.getElementById("poDetailsSectionContainer");
+    const prDetailsSection = document.getElementById("prDetailsSectionContainer");
+    const logisticsSection = document.getElementById("logisticsDetailsSectionContainer");
 
-    if (isDelivery) {
+    if (isDeliveryNote) {
       if (termsSection) termsSection.style.display = "none";
       if (deliverySection) deliverySection.style.display = "block";
+      if (poDetailsSection) poDetailsSection.style.display = "none";
+      if (prDetailsSection) prDetailsSection.style.display = "none";
+      if (logisticsSection) logisticsSection.style.display = "none";
 
       const del = invoiceData.delivery || {};
       setText("prevCollectorName", del.collectorName || "");
@@ -1169,9 +1808,76 @@
       setText("prevCollectionDate", formatDate(del.collectionDate));
       setText("prevCollectionTime", formatTime(del.collectionTime));
       setText("prevVehicleNo", del.vehicleNo || "");
+    } else if (logCfg) {
+      if (termsSection) termsSection.style.display = "none";
+      if (deliverySection) deliverySection.style.display = "none";
+      if (poDetailsSection) poDetailsSection.style.display = "none";
+      if (prDetailsSection) prDetailsSection.style.display = "none";
+      if (logisticsSection) logisticsSection.style.display = "block";
+
+      setText("prevLogisticsTitle", logCfg.detailsTitle);
+      const bucket = ensureLogisticsBucket(docType);
+      const gridEl = document.getElementById("prevLogisticsGrid");
+      if (gridEl) {
+        gridEl.innerHTML = "";
+        logCfg.fields.forEach(f => {
+          const row = document.createElement("div");
+          row.className = "po-meta-row";
+          row.innerHTML = `
+            <div class="po-meta-label">${escapeHtml(f.label)}</div>
+            <div class="po-meta-colon">:</div>
+            <div class="po-meta-val">${escapeHtml(bucket[f.key] || "")}</div>
+          `;
+          gridEl.appendChild(row);
+        });
+      }
+
+      const noteVal = bucket.note !== undefined ? bucket.note : logCfg.defaultNote;
+      const noteBlock = document.getElementById("prevLogisticsNoteBlock");
+      if (noteBlock) {
+        noteBlock.style.display = (noteVal && noteVal.trim().length > 0) ? "block" : "none";
+      }
+      setText("prevLogisticsNote", noteVal || "");
+    } else if (isPurchaseOrder) {
+      if (termsSection) termsSection.style.display = "none";
+      if (deliverySection) deliverySection.style.display = "none";
+      if (poDetailsSection) poDetailsSection.style.display = "block";
+      if (prDetailsSection) prDetailsSection.style.display = "none";
+      if (logisticsSection) logisticsSection.style.display = "none";
+
+      const po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
+      setText("prevPoProjectRef", po.projectRef || "");
+      setText("prevPoRemarks", po.remarks || "");
+      setText("prevPoContact01", po.contact01 || "");
+      setText("prevPoContact02", po.contact02 || "");
+      setText("prevPoDeliveryLocation", po.deliveryLocation || "");
+      setText("prevPoDeliveryAddress", po.deliveryAddress || "");
+      setText("prevPoDeliveryDate", po.deliveryDate || "");
+      setText("prevPoNote", po.note || "");
+    } else if (isPurchaseReturn) {
+      if (termsSection) termsSection.style.display = "none";
+      if (deliverySection) deliverySection.style.display = "none";
+      if (poDetailsSection) poDetailsSection.style.display = "none";
+      if (prDetailsSection) prDetailsSection.style.display = "block";
+      if (logisticsSection) logisticsSection.style.display = "none";
+
+      const pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
+      setText("prevPrOrigRef", pr.origRef || "");
+      setText("prevPrGrnRef", pr.grnRef || "");
+      setText("prevPrReason", pr.reason || "");
+      setText("prevPrAction", pr.action || "");
+      setText("prevPrRemarks", pr.remarks || "");
+      setText("prevPrContact", pr.contact || "");
+      setText("prevPrAddress", pr.address || "");
+      setText("prevPrReturnDate", pr.returnDate || "");
+      setText("prevPrVehicle", pr.vehicle || "");
+      setText("prevPrNote", pr.note || "");
     } else {
       if (termsSection) termsSection.style.display = "block";
       if (deliverySection) deliverySection.style.display = "none";
+      if (poDetailsSection) poDetailsSection.style.display = "none";
+      if (prDetailsSection) prDetailsSection.style.display = "none";
+      if (logisticsSection) logisticsSection.style.display = "none";
 
       setText("prevTermValidity", invoiceData.terms.validity);
       setText("prevTermDelivery", invoiceData.terms.delivery);
@@ -1274,8 +1980,16 @@
             if (it.item === undefined) it.item = "";
             if (it.model === undefined) it.model = "";
             if (it.serialNo === undefined) it.serialNo = "";
+            if (it.remarks === undefined) it.remarks = "";
           });
         }
+
+        invoiceData.po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
+        invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
+        if (!invoiceData.logistics || typeof invoiceData.logistics !== "object") {
+          invoiceData.logistics = {};
+        }
+        invoiceData.financials = Object.assign({}, defaultInvoiceData.financials, invoiceData.financials || {});
 
         saveData();
         renderForm();
@@ -1298,6 +2012,7 @@
         model: "",
         desc: "",
         serialNo: "",
+        remarks: "",
         unit: "Nos",
         rate: 0,
         qty: 1
@@ -1310,7 +2025,7 @@
     removeItem: function (idx) {
       if (invoiceData.items.length <= 1) {
         // Clear instead of removing last item
-        invoiceData.items[0] = { no: 1, item: "", model: "", desc: "", serialNo: "", unit: "Nos", rate: 0, qty: 1 };
+        invoiceData.items[0] = { no: 1, item: "", model: "", desc: "", serialNo: "", remarks: "", unit: "Nos", rate: 0, qty: 1 };
       } else {
         invoiceData.items.splice(idx, 1);
       }
