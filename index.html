@@ -13,7 +13,7 @@
 
 <body>
 
-  <!-- Top Application Bar -->
+  <!-- Top Application Bar --> 
   <header class="app-navbar no-print">
     <div class="brand-title">
       <img src="assets/logo.svg"
@@ -78,6 +78,8 @@
                 <option value="GOODS TRANSFER NOTE">10. GOODS TRANSFER NOTE</option>
                 <option value="GOODS ISSUANCE NOTE">11. GOODS ISSUANCE NOTE</option>
                 <option value="MATERIAL REQUEST FORM">12. MATERIAL REQUEST FORM</option>
+                <option value="BILL OF QUANTITY">13. BILL OF QUANTITY</option>
+                <option value="I OWE YOU / DEBT NOTE">14. I OWE YOU / DEBT NOTE</option>
               </select>
             </div>
             <div class="form-row">
@@ -103,7 +105,7 @@
         </div>
 
         <!-- 2. Customer Information -->
-        <div class="card-section">
+        <div class="card-section" id="sectionCustomerInfo">
           <div class="card-title-bar">
             <h3 id="customerCardTitle">Customer Information</h3>
           </div>
@@ -174,7 +176,7 @@
                 <span>NBT Amount:</span>
                 <span id="summaryNbt" style="font-weight: 600;">0.00</span>
               </div>
-              <div class="calc-row">
+              <div class="calc-row" id="vatToggleRow">
                 <label class="switch-label">
                   <input type="checkbox" id="chkEnableVat" class="switch-input" checked>
                   <span class="switch-slider"></span>
@@ -186,7 +188,7 @@
                   <span>%</span>
                 </div>
               </div>
-              <div class="calc-row">
+              <div class="calc-row" id="vatAmountRow">
                 <span>VAT Amount:</span>
                 <span id="summaryVat" style="font-weight: 600;">0.00</span>
               </div>
@@ -195,7 +197,7 @@
                 <span id="summaryGrandTotal">0.00</span>
               </div>
               <div class="calc-row" id="paidAmountRow" style="margin-top: 6px;">
-                <span>Paid / Advance:</span>
+                <span id="paidAmountLabel">Paid / Advance:</span>
                 <input type="number" id="inputPaidAmount" step="0.01" style="width: 140px; text-align: right;"
                   placeholder="0.00">
               </div>
@@ -417,6 +419,103 @@
           </div>
         </div>
 
+        <!-- 11. I Owe You / Debt Note Details -->
+        <div class="card-section" id="sectionIouDetails" style="display: none;">
+          <div class="card-title-bar">
+            <h3>I Owe You / Debt Note Details</h3>
+          </div>
+          <div class="card-body">
+            <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">1. Debtor Details</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Name :</label>
+                <input type="text" id="inputIouDebtorName" placeholder="Debtor / Borrower Name">
+              </div>
+              <div class="form-group">
+                <label>NIC No :</label>
+                <input type="text" id="inputIouDebtorNic" placeholder="e.g. 199012345678">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Department :</label>
+                <input type="text" id="inputIouDebtorDept" placeholder="e.g. Engineering / Site">
+              </div>
+              <div class="form-group">
+                <label>Phone No :</label>
+                <input type="text" id="inputIouDebtorPhone" placeholder="+94 77 123 4567">
+              </div>
+            </div>
+
+            <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 4px;">2. Debt Details</div>
+            <div class="form-group">
+              <label>Reason / Description :</label>
+              <input type="text" id="inputIouReason" placeholder="e.g. Site petty cash advance">
+            </div>
+            <div class="form-group">
+              <label>Amount in Words (Leave blank for auto) :</label>
+              <input type="text" id="inputIouAmountWords" placeholder="Auto-generated from Total Debt">
+            </div>
+
+            <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 4px;">4. I Owe You Details</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Expected Repayment Date :</label>
+                <input type="date" id="inputIouRepayDate">
+              </div>
+              <div class="form-group">
+                <label>Payment Method :</label>
+                <select id="inputIouPaymentMethod">
+                  <option value="Cash / Bank Transfer / Other">Cash / Bank Transfer / Other</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Salary Deduction">Salary Deduction</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Additional Notes :</label>
+              <input type="text" id="inputIouAdditionalNotes" placeholder="Any extra repayment notes">
+            </div>
+
+            <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 4px;">5. Terms &amp; Conditions</div>
+            <div class="form-group">
+              <textarea id="inputIouTerms" rows="4"></textarea>
+            </div>
+
+            <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 4px;">6. Signatures &amp; Office Use</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Authorized Officer Name :</label>
+                <input type="text" id="inputIouAuthName" placeholder="Officer Name">
+              </div>
+              <div class="form-group">
+                <label>Designation :</label>
+                <input type="text" id="inputIouAuthDesig" placeholder="e.g. Finance Manager">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Witness Name (Optional) :</label>
+              <input type="text" id="inputIouWitnessName" placeholder="Witness Name">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Settlement Date (Office Use) :</label>
+                <input type="date" id="inputIouSettlementDate">
+              </div>
+              <div class="form-group">
+                <label>Status (Office Use) :</label>
+                <select id="inputIouStatus">
+                  <option value="Pending">Pending</option>
+                  <option value="Partially Paid">Partially Paid</option>
+                  <option value="Fully Settled">Fully Settled</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </aside>
 
@@ -482,7 +581,7 @@
               </header>
 
               <!-- Customer Section -->
-              <section class="customer-section">
+              <section class="customer-section" id="customerSectionPreview">
                 <div class="customer-grid">
                   <div class="customer-row">
                     <div class="customer-label">Name</div>
@@ -512,10 +611,63 @@
                 </div>
               </section>
 
+              <!-- IOU Top 2-Column Section: 1. Debtor Details & 2. Debt Details -->
+              <section class="iou-top-section" id="iouTopSection" style="display: none;">
+                <div class="iou-col-left">
+                  <div class="iou-banner"><span class="iou-banner-accent"></span>1. DEBTOR DETAILS</div>
+                  <div class="iou-kv-grid">
+                    <div class="iou-kv-row">
+                      <div class="iou-kv-lbl">Name</div>
+                      <div class="iou-kv-col">:</div>
+                      <div class="iou-kv-val" id="prevIouDebtorName"></div>
+                    </div>
+                    <div class="iou-kv-row">
+                      <div class="iou-kv-lbl">NIC No</div>
+                      <div class="iou-kv-col">:</div>
+                      <div class="iou-kv-val" id="prevIouDebtorNic"></div>
+                    </div>
+                    <div class="iou-kv-row">
+                      <div class="iou-kv-lbl">Department</div>
+                      <div class="iou-kv-col">:</div>
+                      <div class="iou-kv-val" id="prevIouDebtorDept"></div>
+                    </div>
+                    <div class="iou-kv-row">
+                      <div class="iou-kv-lbl">Phone No</div>
+                      <div class="iou-kv-col">:</div>
+                      <div class="iou-kv-val" id="prevIouDebtorPhone"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="iou-col-right">
+                  <div class="iou-banner"><span class="iou-banner-accent"></span>2. DEBT DETAILS</div>
+                  <div class="iou-kv-grid">
+                    <div class="iou-kv-row">
+                      <div class="iou-kv-lbl">Reason / Description</div>
+                      <div class="iou-kv-col">:</div>
+                      <div class="iou-kv-val" id="prevIouReason"></div>
+                    </div>
+                    <div class="iou-kv-row">
+                      <div class="iou-kv-lbl">Amount Owed (LKR)</div>
+                      <div class="iou-kv-col">:</div>
+                      <div class="iou-kv-val" id="prevIouAmountOwed">Rs. 0.00</div>
+                    </div>
+                    <div class="iou-kv-row">
+                      <div class="iou-kv-lbl">Amount in Words</div>
+                      <div class="iou-kv-col">:</div>
+                      <div class="iou-kv-val" id="prevIouAmountWords"></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
               <!-- Items Table -->
               <section class="items-table-container">
                 <div class="po-intro-line" id="poIntroLine" style="display: none;">
                   We are Pleased to purchase the following goods from your Organization:
+                </div>
+                <div class="iou-banner iou-banner-section" id="iouPaymentBanner" style="display: none;">
+                  <span class="iou-banner-accent"></span>3. PAYMENT DETAILS
                 </div>
                 <table class="items-table" id="prevItemsTable">
                   <thead id="prevTableHead">
@@ -615,17 +767,22 @@
                   <div class="totals-section po-totals-box">
                     <table class="totals-table">
                       <tr class="totals-row">
-                        <td class="total-label">Sub Total</td>
+                        <td class="total-label" id="prevPrSubTotalLabel">Sub Total</td>
                         <td class="total-colon">:</td>
                         <td class="total-val" id="prevPrSubTotal">0.00</td>
                       </tr>
-                      <tr class="totals-row">
+                      <tr class="totals-row" id="prVatRow">
                         <td class="total-label" id="prevPrVatLabel">VAT(18%)</td>
                         <td class="total-colon">:</td>
                         <td class="total-val" id="prevPrVatAmount">0.00</td>
                       </tr>
+                      <tr class="totals-row" id="prPaidRow" style="display: none;">
+                        <td class="total-label">Paid / Settled</td>
+                        <td class="total-colon">:</td>
+                        <td class="total-val" id="prevPrPaidAmount">0.00</td>
+                      </tr>
                       <tr class="totals-row grand-total-row">
-                        <td class="total-label">TOTAL</td>
+                        <td class="total-label" id="prevPrTotalLabel">TOTAL</td>
                         <td class="total-colon">:</td>
                         <td class="total-val" id="prevPrGrandTotal">0.00</td>
                       </tr>
@@ -829,6 +986,84 @@
                 <div class="po-note-block" id="prevLogisticsNoteBlock">
                   <div class="po-note-title">Note:</div>
                   <div class="po-note-content" id="prevLogisticsNote"></div>
+                </div>
+              </section>
+
+              <!-- IOU Bottom Sections (4. I Owe You Details, 5. Terms & Conditions, 6. Signatures, Office Use Only) -->
+              <section class="iou-bottom-section" id="iouBottomSection" style="display: none;">
+                <div class="iou-subblock">
+                  <div class="iou-banner"><span class="iou-banner-accent"></span>4. I OWE YOU DETAILS</div>
+                  <div class="iou-ack-text">
+                    I hereby acknowledge that I owe the above-mentioned amount to <strong>Eximius Power and Energy (Private) Limited</strong>
+                    and agree to repay the full amount on or before the agreed repayment date.
+                  </div>
+                  <div class="iou-inline-meta">
+                    <div class="iou-inline-item">
+                      <span class="iou-inline-lbl">Expected Repayment Date :</span>
+                      <span class="iou-inline-line" id="prevIouRepayDate">____ / ____ / ________</span>
+                    </div>
+                    <div class="iou-inline-item">
+                      <span class="iou-inline-lbl">Payment Method :</span>
+                      <span class="iou-inline-val" id="prevIouPaymentMethod">Cash / Bank Transfer / Other</span>
+                    </div>
+                  </div>
+                  <div class="iou-notes-row">
+                    <span class="iou-inline-lbl">Additional Notes :</span>
+                    <span class="iou-notes-line" id="prevIouAdditionalNotes"></span>
+                  </div>
+                </div>
+
+                <div class="iou-subblock">
+                  <div class="iou-banner"><span class="iou-banner-accent"></span>5. TERMS &amp; CONDITIONS</div>
+                  <div class="iou-terms-list" id="prevIouTerms"></div>
+                </div>
+
+                <div class="iou-subblock">
+                  <div class="iou-banner"><span class="iou-banner-accent"></span>6. SIGNATURES</div>
+                  <div class="iou-sig-grid">
+                    <div class="iou-sig-card">
+                      <div class="iou-sig-header">Debtor / Borrower</div>
+                      <div class="iou-sig-rows">
+                        <div class="iou-sig-row"><span>Name</span><span>:</span><span class="iou-sig-line" id="prevIouSigDebtorName"></span></div>
+                        <div class="iou-sig-row"><span>Signature</span><span>:</span><span class="iou-sig-line"></span></div>
+                        <div class="iou-sig-row"><span>Date</span><span>:</span><span class="iou-sig-line iou-date-dots">____ / ____ / ______</span></div>
+                      </div>
+                    </div>
+                    <div class="iou-sig-card iou-sig-card-mid">
+                      <div class="iou-sig-header">Authorized Officer</div>
+                      <div class="iou-sig-rows">
+                        <div class="iou-sig-row"><span>Name</span><span>:</span><span class="iou-sig-line" id="prevIouSigAuthName"></span></div>
+                        <div class="iou-sig-row"><span>Designation</span><span>:</span><span class="iou-sig-line" id="prevIouSigAuthDesig"></span></div>
+                        <div class="iou-sig-row"><span>Signature</span><span>:</span><span class="iou-sig-line"></span></div>
+                        <div class="iou-sig-row"><span>Date</span><span>:</span><span class="iou-sig-line iou-date-dots">____ / ____ / ______</span></div>
+                      </div>
+                    </div>
+                    <div class="iou-sig-card">
+                      <div class="iou-sig-header">Witness (If Applicable)</div>
+                      <div class="iou-sig-rows">
+                        <div class="iou-sig-row"><span>Name</span><span>:</span><span class="iou-sig-line" id="prevIouSigWitnessName"></span></div>
+                        <div class="iou-sig-row"><span>Signature</span><span>:</span><span class="iou-sig-line"></span></div>
+                        <div class="iou-sig-row"><span>Date</span><span>:</span><span class="iou-sig-line iou-date-dots">____ / ____ / ______</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="iou-office-box">
+                  <div class="iou-office-badge">FOR OFFICE USE ONLY</div>
+                  <div class="iou-office-row">
+                    <span>Amount Settled : <strong id="prevIouOfficeSettled">Rs. ________</strong></span>
+                    <span class="iou-office-sep">|</span>
+                    <span>Outstanding Balance : <strong id="prevIouOfficeBalance">Rs. ________</strong></span>
+                    <span class="iou-office-sep">|</span>
+                    <span>Settlement Date : <span id="prevIouOfficeDate">____ / ____ / ______</span></span>
+                  </div>
+                  <div class="iou-office-status-row">
+                    <span class="iou-status-title">Status :</span>
+                    <span class="iou-chk-item"><span class="iou-chk-box" id="chkIouPending"></span> Pending</span>
+                    <span class="iou-chk-item"><span class="iou-chk-box" id="chkIouPartial"></span> Partially Paid</span>
+                    <span class="iou-chk-item"><span class="iou-chk-box" id="chkIouSettled"></span> Fully Settled</span>
+                  </div>
                 </div>
               </section>
 
