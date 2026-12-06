@@ -156,15 +156,57 @@
     }
   };
 
+  // Configuration for Priced Custom Document Types (BOQ, IOU / Debt Note - No Signatures)
+  const PRICED_DOC_CONFIGS = {
+    "BILL OF QUANTITY": {
+      prefix: "EPEBQ",
+      editorTitle: "Bill of Quantity Editor",
+      partyCardTitle: "Client / Project Information",
+      partyNameLabel: "Client / Company Name :",
+      detailsTitle: "Bill of Quantities Details",
+      introText: "Please find below the detailed Bill of Quantities (BOQ) for the proposed project/works:",
+      itemLabel: "Item / Section",
+      specLabel: "Description / Specification",
+      colItemHeader: "Item",
+      colSpecHeader: "Description / Specification",
+      colRateHeader: "Unit Rate(Rs.)",
+      colTotalHeader: "Amount (Rs.)",
+      inlineRefPrefix: "Drawing / Spec Ref",
+      inlineRefKey: "drawingRef",
+      hasVat: true,
+      hasPaidBalance: false,
+      subTotalLabel: "Sub Total",
+      totalLabel: "TOTAL",
+      fields: [
+        { key: "projectTitle", label: "Project Title", placeholder: "e.g. 50kW On-Grid Rooftop Solar PV System" },
+        { key: "siteLocation", label: "Site / Project Location", placeholder: "e.g. Colombo 03" },
+        { key: "systemScope", label: "System Capacity / Scope", placeholder: "e.g. 50 kWp Supply, Installation & Commissioning" },
+        { key: "drawingRef", label: "Drawing / Spec Ref", placeholder: "e.g. DWG-EPE-2026-01" },
+        { key: "preparedBy", label: "Prepared By", placeholder: "e.g. Engineering & Estimation Dept." },
+        { key: "validity", label: "Validity Period", placeholder: "e.g. 14 Days" },
+        { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional BOQ assumptions or exclusions" }
+      ],
+      defaultNote: "a) Quantities listed above are estimated based on preliminary site survey and drawings.\nb) Actual billing will be based on measured/installed quantities upon project completion.\nc) All equipment specifications are subject to technical approval prior to procurement."
+    }
+  };
+
   function getLogisticsConfig(docType) {
     return LOGISTICS_DOC_CONFIGS[docType] || null;
+  }
+
+  function getPricedConfig(docType) {
+    return PRICED_DOC_CONFIGS[docType] || null;
+  }
+
+  function getCustomDocConfig(docType) {
+    return LOGISTICS_DOC_CONFIGS[docType] || PRICED_DOC_CONFIGS[docType] || null;
   }
 
   function ensureLogisticsBucket(docType) {
     if (!invoiceData.logistics || typeof invoiceData.logistics !== "object") {
       invoiceData.logistics = {};
     }
-    const cfg = getLogisticsConfig(docType);
+    const cfg = getCustomDocConfig(docType);
     if (!cfg) return {};
     if (!invoiceData.logistics[docType] || typeof invoiceData.logistics[docType] !== "object") {
       invoiceData.logistics[docType] = { note: cfg.defaultNote };
@@ -175,12 +217,59 @@
     return invoiceData.logistics[docType];
   }
 
-  // Auto Reference Number Generator (e.g. EPEPI261106-01, EPEQT261106-01, EPETI261106-01, EPEDN261117-01, EPEPO261117-01, EPEPR261117-01, EPEGD...)
+  // Convert number to LKR words (e.g. 50000 -> "Fifty Thousand Rupees Only")
+  function numberToLkrWords(num) {
+    const val = Number(num) || 0;
+    if (val <= 0) return "";
+    const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+      "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+    const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+    function convertChunk(n) {
+      let str = "";
+      if (n >= 100) {
+        str += ones[Math.floor(n / 100)] + " Hundred";
+        n %= 100;
+        if (n > 0) str += " ";
+      }
+      if (n >= 20) {
+        str += tens[Math.floor(n / 10)];
+        n %= 10;
+        if (n > 0) str += " " + ones[n];
+      } else if (n > 0) {
+        str += ones[n];
+      }
+      return str;
+    }
+
+    const whole = Math.floor(val);
+    const cents = Math.round((val - whole) * 100);
+    const scales = ["", "Thousand", "Million", "Billion"];
+    let w = whole;
+    let parts = [];
+    let scaleIdx = 0;
+    while (w > 0) {
+      const chunk = w % 1000;
+      if (chunk > 0) {
+        const words = convertChunk(chunk);
+        parts.unshift(scales[scaleIdx] ? `${words} ${scales[scaleIdx]}` : words);
+      }
+      w = Math.floor(w / 1000);
+      scaleIdx++;
+    }
+    let result = (parts.length > 0 ? parts.join(" ") : "Zero") + " Rupees";
+    if (cents > 0) {
+      result += ` and ${convertChunk(cents)} Cents`;
+    }
+    return result + " Only";
+  }
+
+  // Auto Reference Number Generator (e.g. EPEPI261106-01, EPEQT261106-01, EPETI261106-01, EPEDN261117-01, EPEPO261117-01, EPEPR261117-01, EPEGD..., EPEBQ..., EPEIO...)
   function generateRefNumber(docType, dateVal, seq) {
     let prefix = "EPEPI";
-    const logCfg = getLogisticsConfig(docType);
-    if (logCfg) {
-      prefix = logCfg.prefix;
+    const customCfg = getCustomDocConfig(docType);
+    if (customCfg) {
+      prefix = customCfg.prefix;
     } else if (docType === "QUOTATION") {
       prefix = "EPEQT";
     } else if (docType === "TAX INVOICE") {
@@ -191,6 +280,8 @@
       prefix = "EPEPO";
     } else if (docType === "PURCHASE RETURN") {
       prefix = "EPEPR";
+    } else if (docType === "I OWE YOU / DEBT NOTE") {
+      prefix = "EPEIO";
     }
 
     let dateCode = "261117";
@@ -271,6 +362,22 @@
       address: "No. 45/2, Nawala Road, Nugegoda",
       returnDate: getTodayDateString(),
       vehicle: "WP CAB-4821"
+    },
+    iou: {
+      debtorName: "K. M. Ruwan Perera",
+      debtorNic: "199124501892",
+      debtorDept: "Engineering & Site Operations",
+      debtorPhone: "+94 77 456 7890",
+      reason: "Site petty cash & urgent transport advance",
+      amountWords: "",
+      repayDate: getTodayDateString(),
+      paymentMethod: "Cash / Bank Transfer / Other",
+      additionalNotes: "To be settled against approved site expense bills.",
+      authName: "S. Jayawardena",
+      authDesig: "Finance Manager",
+      witnessName: "N. Silva",
+      settlementDate: "",
+      status: "Pending"
     },
     items: [
       {
@@ -369,6 +476,23 @@
       returnDate: "",
       vehicle: "",
       note: "a) Please issue a Credit Note or replacement against this Purchase Return within 07 working days.\nb) A signed copy of this Purchase Return should be handed over with the returned goods/dispatch.\nc) All returned items are accompanied by original packaging, accessories, and warranty documentation where applicable."
+    },
+    iou: {
+      debtorName: "",
+      debtorNic: "",
+      debtorDept: "",
+      debtorPhone: "",
+      reason: "",
+      amountWords: "",
+      repayDate: "",
+      paymentMethod: "Cash / Bank Transfer / Other",
+      additionalNotes: "",
+      terms: "1. The debtor hereby acknowledges owing the net balance stated above and agrees to settle it on or before the due date.\n2. Partial or full repayments should be made against this IOU / Debt Note number.\n3. Official receipt or acknowledgment must be obtained upon final settlement.",
+      authName: "",
+      authDesig: "",
+      witnessName: "",
+      settlementDate: "",
+      status: "Pending"
     },
     items: [
       {
@@ -559,9 +683,11 @@
             vehicleNo: ""
           };
         }
-        // Ensure purchase order / return / logistics details and financials defaults are initialized
+        // Ensure purchase order / return / logistics / iou details and financials defaults are initialized
         invoiceData.po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
         invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
+        invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
+        invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
         if (!invoiceData.logistics || typeof invoiceData.logistics !== "object") {
           invoiceData.logistics = {};
         }
@@ -644,6 +770,9 @@
         invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, sampleSolarInvoiceData.pr, {
           note: invoiceData.pr && invoiceData.pr.note ? invoiceData.pr.note : defaultInvoiceData.pr.note
         });
+        invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, sampleSolarInvoiceData.iou, {
+          terms: invoiceData.iou && invoiceData.iou.terms ? invoiceData.iou.terms : defaultInvoiceData.iou.terms
+        });
         invoiceData.meta.yourRef = sampleSolarInvoiceData.meta.yourRef;
         invoiceData.financials.paid = sampleSolarInvoiceData.financials.paid;
         saveData();
@@ -658,6 +787,7 @@
         invoiceData.delivery = { collectorName: "", nicNumber: "", collectionDate: "", collectionTime: "", vehicleNo: "" };
         invoiceData.po = Object.assign({}, defaultInvoiceData.po);
         invoiceData.pr = Object.assign({}, defaultInvoiceData.pr);
+        invoiceData.iou = Object.assign({}, defaultInvoiceData.iou);
         invoiceData.logistics = {};
         invoiceData.items = [
           { no: 1, item: "", model: "", desc: "", serialNo: "", remarks: "", unit: "Nos", rate: 0, qty: 1 }
@@ -733,15 +863,20 @@
     const isDeliveryNote = (docType === "DELIVERY NOTE");
     const isPurchaseOrder = (docType === "PURCHASE ORDER");
     const isPurchaseReturn = (docType === "PURCHASE RETURN");
+    const isIou = (docType === "I OWE YOU / DEBT NOTE");
     const logCfg = getLogisticsConfig(docType);
+    const pricedCfg = getPricedConfig(docType);
+    const customCfg = logCfg || pricedCfg;
     const isLogistics = Boolean(logCfg);
     const isQtyOnlyDoc = isDeliveryNote || isLogistics;
 
     // Document Title in Header
     const titleEl = document.getElementById("editorHeaderTitle");
     if (titleEl) {
-      if (logCfg) {
-        titleEl.textContent = logCfg.editorTitle;
+      if (isIou) {
+        titleEl.textContent = "I Owe You / Debt Note Editor";
+      } else if (customCfg) {
+        titleEl.textContent = customCfg.editorTitle;
       } else if (isDeliveryNote) {
         titleEl.textContent = "Delivery Note Editor";
       } else if (isPurchaseOrder) {
@@ -756,16 +891,16 @@
     // Customer / Supplier Label in Editor
     const custCardTitle = document.getElementById("customerCardTitle");
     if (custCardTitle) {
-      if (logCfg) {
-        custCardTitle.textContent = logCfg.partyCardTitle;
+      if (customCfg) {
+        custCardTitle.textContent = customCfg.partyCardTitle;
       } else {
         custCardTitle.textContent = (isPurchaseOrder || isPurchaseReturn) ? "Supplier / Customer Information" : "Customer Information";
       }
     }
     const lblCustName = document.getElementById("lblCustName");
     if (lblCustName) {
-      if (logCfg) {
-        lblCustName.textContent = logCfg.partyNameLabel;
+      if (customCfg) {
+        lblCustName.textContent = customCfg.partyNameLabel;
       } else {
         lblCustName.textContent = (isPurchaseOrder || isPurchaseReturn) ? "Supplier / Customer Name :" : "Customer Name :";
       }
@@ -788,10 +923,14 @@
     setInputValue("inputCustEmail", invoiceData.customer.email);
 
     // Section Visibility Toggles
+    const secCustInfo = document.getElementById("sectionCustomerInfo");
     const secTax = document.getElementById("sectionTaxPayment");
     const poNbtToggleRow = document.getElementById("poNbtToggleRow");
     const poNbtAmountRow = document.getElementById("poNbtAmountRow");
+    const vatToggleRow = document.getElementById("vatToggleRow");
+    const vatAmountRow = document.getElementById("vatAmountRow");
     const paidAmountRow = document.getElementById("paidAmountRow");
+    const paidAmountLabel = document.getElementById("paidAmountLabel");
     const balanceDueRow = document.getElementById("balanceDueRow");
     const secDeliverySummary = document.getElementById("sectionDeliverySummary");
     const secBank = document.getElementById("sectionBankAccounts");
@@ -800,22 +939,31 @@
     const secPoDetails = document.getElementById("sectionPoDetails");
     const secPrDetails = document.getElementById("sectionPrDetails");
     const secLogisticsDetails = document.getElementById("sectionLogisticsDetails");
+    const secIouDetails = document.getElementById("sectionIouDetails");
 
+    const hideVat = isIou || Boolean(pricedCfg && !pricedCfg.hasVat);
+    const showPaidBalance = isIou || (!isQtyOnlyDoc && !isPurchaseOrder && !isPurchaseReturn && (!pricedCfg || pricedCfg.hasPaidBalance));
+
+    if (secCustInfo) secCustInfo.style.display = isIou ? "none" : "block";
     if (secTax) secTax.style.display = isQtyOnlyDoc ? "none" : "block";
     if (poNbtToggleRow) poNbtToggleRow.style.display = isPurchaseOrder ? "flex" : "none";
     if (poNbtAmountRow) poNbtAmountRow.style.display = isPurchaseOrder ? "flex" : "none";
-    if (paidAmountRow) paidAmountRow.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn) ? "none" : "flex";
-    if (balanceDueRow) balanceDueRow.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn) ? "none" : "flex";
+    if (vatToggleRow) vatToggleRow.style.display = hideVat ? "none" : "flex";
+    if (vatAmountRow) vatAmountRow.style.display = hideVat ? "none" : "flex";
+    if (paidAmountRow) paidAmountRow.style.display = showPaidBalance ? "flex" : "none";
+    if (paidAmountLabel) paidAmountLabel.textContent = (isIou || (pricedCfg && pricedCfg.hasPaidBalance)) ? "Paid / Settled:" : "Paid / Advance:";
+    if (balanceDueRow) balanceDueRow.style.display = showPaidBalance ? "flex" : "none";
     if (secDeliverySummary) secDeliverySummary.style.display = isQtyOnlyDoc ? "block" : "none";
-    if (secBank) secBank.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn) ? "none" : "block";
-    if (secTerms) secTerms.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn) ? "none" : "block";
+    if (secBank) secBank.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) ? "none" : "block";
+    if (secTerms) secTerms.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) ? "none" : "block";
     if (secDelivery) secDelivery.style.display = isDeliveryNote ? "block" : "none";
     if (secPoDetails) secPoDetails.style.display = isPurchaseOrder ? "block" : "none";
     if (secPrDetails) secPrDetails.style.display = isPurchaseReturn ? "block" : "none";
-    if (secLogisticsDetails) secLogisticsDetails.style.display = isLogistics ? "block" : "none";
+    if (secLogisticsDetails) secLogisticsDetails.style.display = customCfg ? "block" : "none";
+    if (secIouDetails) secIouDetails.style.display = isIou ? "block" : "none";
 
-    if (logCfg) {
-      renderLogisticsEditor(docType, logCfg);
+    if (customCfg) {
+      renderLogisticsEditor(docType, customCfg);
     }
 
     // Financial Options
@@ -867,6 +1015,24 @@
     setInputValue("inputPrReturnDate", invoiceData.pr.returnDate);
     setInputValue("inputPrVehicle", invoiceData.pr.vehicle);
     setInputValue("inputPrNote", invoiceData.pr.note);
+
+    // IOU / Debt Note Details Fields
+    invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
+    setInputValue("inputIouDebtorName", invoiceData.iou.debtorName);
+    setInputValue("inputIouDebtorNic", invoiceData.iou.debtorNic);
+    setInputValue("inputIouDebtorDept", invoiceData.iou.debtorDept);
+    setInputValue("inputIouDebtorPhone", invoiceData.iou.debtorPhone);
+    setInputValue("inputIouReason", invoiceData.iou.reason);
+    setInputValue("inputIouAmountWords", invoiceData.iou.amountWords);
+    setInputValue("inputIouRepayDate", invoiceData.iou.repayDate);
+    setInputValue("inputIouPaymentMethod", invoiceData.iou.paymentMethod || "Cash / Bank Transfer / Other");
+    setInputValue("inputIouAdditionalNotes", invoiceData.iou.additionalNotes);
+    setInputValue("inputIouTerms", invoiceData.iou.terms);
+    setInputValue("inputIouAuthName", invoiceData.iou.authName);
+    setInputValue("inputIouAuthDesig", invoiceData.iou.authDesig);
+    setInputValue("inputIouWitnessName", invoiceData.iou.witnessName);
+    setInputValue("inputIouSettlementDate", invoiceData.iou.settlementDate);
+    setInputValue("inputIouStatus", invoiceData.iou.status || "Pending");
 
     // Render Banks Editor
     renderBanksEditor();
@@ -962,7 +1128,9 @@
     const isDeliveryNote = (docType === "DELIVERY NOTE");
     const isPurchaseOrder = (docType === "PURCHASE ORDER");
     const isPurchaseReturn = (docType === "PURCHASE RETURN");
+    const isIou = (docType === "I OWE YOU / DEBT NOTE");
     const logCfg = getLogisticsConfig(docType);
+    const pricedCfg = getPricedConfig(docType);
 
     invoiceData.items.forEach((item, index) => {
       const itemRowAmount = (Number(item.rate) || 0) * (Number(item.qty) || 0);
@@ -1037,9 +1205,16 @@
             </div>
           </div>
         `;
-      } else if (isPurchaseOrder || isPurchaseReturn) {
-        // PURCHASE ORDER / PURCHASE RETURN Item Layout
-        const specLabel = isPurchaseReturn ? "Description / Return Reason" : "Item Specification";
+      } else if (isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) {
+        // PURCHASE ORDER / PURCHASE RETURN / BOQ / IOU Item Layout
+        const itemLabel = isIou ? "Particular" : (pricedCfg ? pricedCfg.itemLabel : "Item");
+        const specLabel = isIou
+          ? "Description / Purpose"
+          : (pricedCfg
+            ? pricedCfg.specLabel
+            : (isPurchaseReturn ? "Description / Return Reason" : "Item Specification"));
+        const rateLabel = isIou ? "Unit Amount (Rs.)" : (pricedCfg ? pricedCfg.colRateHeader : "Unit Price (Rs.)");
+        const totalLabel = isIou ? "Total (Rs.)" : (pricedCfg ? pricedCfg.colTotalHeader : "Total Price (Rs.)");
         const serialHtml = isPurchaseReturn ? `
           <div class="form-group">
             <label>Serial Number(s) (Optional)</label>
@@ -1055,12 +1230,12 @@
             </div>
           </div>
           <div class="form-group">
-            <label>Item</label>
+            <label>${escapeHtml(itemLabel)}</label>
             <input type="text" value="${escapeHtml(item.item || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'item', this.value)" placeholder="e.g. Sineng SN20PT" />
           </div>
           <div class="form-group">
-            <label>${specLabel}</label>
-            <textarea rows="2" oninput="window.EximiusApp.updateItemProp(${index}, 'desc', this.value)" placeholder="e.g. Sineng SN20PT 3 Phase Grid-Tied">${escapeHtml(item.desc || '')}</textarea>
+            <label>${escapeHtml(specLabel)}</label>
+            <textarea rows="2" oninput="window.EximiusApp.updateItemProp(${index}, 'desc', this.value)" placeholder="Enter specification or description...">${escapeHtml(item.desc || '')}</textarea>
           </div>
           ${serialHtml}
           <div class="form-row">
@@ -1069,7 +1244,7 @@
               <input type="text" value="${escapeHtml(item.unit || 'NOS')}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="NOS, Set, kW" />
             </div>
             <div class="form-group" style="flex: 2;">
-              <label>Unit Price (Rs.)</label>
+              <label>${escapeHtml(rateLabel)}</label>
               <input type="number" step="0.01" value="${item.rate > 0 ? item.rate : ''}" oninput="window.EximiusApp.updateItemProp(${index}, 'rate', this.value)" placeholder="0.00" />
             </div>
             <div class="form-group" style="flex: 1.2;">
@@ -1077,7 +1252,7 @@
               <input type="number" min="0" step="0.01" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
             </div>
             <div class="form-group" style="flex: 2;">
-              <label>Total Price (Rs.)</label>
+              <label>${escapeHtml(totalLabel)}</label>
               <input type="text" readonly class="item-row-total" value="${formatMoney(itemRowAmount)}" style="background: #f1f5f9; color: #003b71; font-weight: 700; text-align: right;" />
             </div>
           </div>
@@ -1288,6 +1463,24 @@
     bindInput("inputPrVehicle", invoiceData.pr, "vehicle");
     bindInput("inputPrNote", invoiceData.pr, "note");
 
+    // IOU / Debt Note Details
+    invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
+    bindInput("inputIouDebtorName", invoiceData.iou, "debtorName");
+    bindInput("inputIouDebtorNic", invoiceData.iou, "debtorNic");
+    bindInput("inputIouDebtorDept", invoiceData.iou, "debtorDept");
+    bindInput("inputIouDebtorPhone", invoiceData.iou, "debtorPhone");
+    bindInput("inputIouReason", invoiceData.iou, "reason");
+    bindInput("inputIouAmountWords", invoiceData.iou, "amountWords");
+    bindInput("inputIouRepayDate", invoiceData.iou, "repayDate");
+    bindInput("inputIouPaymentMethod", invoiceData.iou, "paymentMethod");
+    bindInput("inputIouAdditionalNotes", invoiceData.iou, "additionalNotes");
+    bindInput("inputIouTerms", invoiceData.iou, "terms");
+    bindInput("inputIouAuthName", invoiceData.iou, "authName");
+    bindInput("inputIouAuthDesig", invoiceData.iou, "authDesig");
+    bindInput("inputIouWitnessName", invoiceData.iou, "witnessName");
+    bindInput("inputIouSettlementDate", invoiceData.iou, "settlementDate");
+    bindInput("inputIouStatus", invoiceData.iou, "status");
+
     // Financials
     const nbtChk = document.getElementById("chkEnableNbt");
     if (nbtChk) {
@@ -1394,6 +1587,8 @@
     });
 
     const isPurchaseOrder = (invoiceData.docType === "PURCHASE ORDER");
+    const isIou = (invoiceData.docType === "I OWE YOU / DEBT NOTE");
+    const pricedCfg = getPricedConfig(invoiceData.docType);
     const nbtAmount = (isPurchaseOrder && invoiceData.financials.nbtEnabled)
       ? subtotal * ((Number(invoiceData.financials.nbtRate) || 0) / 100)
       : 0;
@@ -1401,7 +1596,8 @@
     const vatBase = isPurchaseOrder ? subtotalAfterNbt : subtotal;
 
     let vatAmount = 0;
-    if (invoiceData.financials.vatEnabled) {
+    const vatApplicable = !isIou && (!pricedCfg || pricedCfg.hasVat);
+    if (vatApplicable && invoiceData.financials.vatEnabled) {
       vatAmount = vatBase * ((Number(invoiceData.financials.vatRate) || 0) / 100);
     }
 
@@ -1441,7 +1637,10 @@
     const isDeliveryNote = (docType === "DELIVERY NOTE");
     const isPurchaseOrder = (docType === "PURCHASE ORDER");
     const isPurchaseReturn = (docType === "PURCHASE RETURN");
+    const isIou = (docType === "I OWE YOU / DEBT NOTE");
     const logCfg = getLogisticsConfig(docType);
+    const pricedCfg = getPricedConfig(docType);
+    const customCfg = logCfg || pricedCfg;
     const isLogistics = Boolean(logCfg);
     const isDelivery = isDeliveryNote || isLogistics;
 
@@ -1457,7 +1656,8 @@
         : 0;
       const subtotalAfterNbt = subtotal + nbtAmount;
       const vatBase = isPurchaseOrder ? subtotalAfterNbt : subtotal;
-      const vat = invoiceData.financials.vatEnabled ? vatBase * ((invoiceData.financials.vatRate || 0) / 100) : 0;
+      const vatApplicable = !isIou && (!pricedCfg || pricedCfg.hasVat);
+      const vat = (vatApplicable && invoiceData.financials.vatEnabled) ? vatBase * ((invoiceData.financials.vatRate || 0) / 100) : 0;
       const grandTotal = vatBase + vat;
       const paid = Number(invoiceData.financials.paid) || 0;
       calcData = {
@@ -1474,6 +1674,9 @@
 
     // Background Image Handling
     const sheet = document.getElementById("invoiceDocument");
+    if (sheet) {
+      sheet.classList.toggle("iou-sheet-mode", isIou);
+    }
     const bgImg = document.getElementById("prevBgImg");
     if (invoiceData.settings && invoiceData.settings.showBackground === false) {
       if (sheet) sheet.style.backgroundImage = 'none';
@@ -1515,7 +1718,29 @@
     setText("prevDate", formatDate(invoiceData.meta.date));
     setText("prevYourRef", invoiceData.meta.yourRef || "");
 
-    // Customer
+    // Customer vs IOU Top 2-Column Section
+    const custSectionPreview = document.getElementById("customerSectionPreview");
+    const iouTopSection = document.getElementById("iouTopSection");
+    const iouPaymentBanner = document.getElementById("iouPaymentBanner");
+
+    if (custSectionPreview) custSectionPreview.style.display = isIou ? "none" : "block";
+    if (iouTopSection) iouTopSection.style.display = isIou ? "flex" : "none";
+    if (iouPaymentBanner) iouPaymentBanner.style.display = isIou ? "block" : "none";
+
+    if (isIou) {
+      const iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
+      setText("prevIouDebtorName", iou.debtorName || "");
+      setText("prevIouDebtorNic", iou.debtorNic || "");
+      setText("prevIouDebtorDept", iou.debtorDept || "");
+      setText("prevIouDebtorPhone", iou.debtorPhone || "");
+      setText("prevIouReason", iou.reason || "");
+      setText("prevIouAmountOwed", `Rs. ${formatMoney(calcData.subtotal)}`);
+      const words = (iou.amountWords && iou.amountWords.trim())
+        ? iou.amountWords.trim()
+        : numberToLkrWords(calcData.subtotal);
+      setText("prevIouAmountWords", words);
+    }
+
     setText("prevCustName", invoiceData.customer.name || "");
     setText("prevCustVat", invoiceData.customer.vatNo || "");
     setText("prevCustAddress", invoiceData.customer.address || "");
@@ -1535,15 +1760,16 @@
       } else if (isPurchaseReturn) {
         poIntroLine.style.display = "block";
         poIntroLine.textContent = "We are returning the following goods to your Organization:";
-      } else if (logCfg) {
+      } else if (customCfg) {
         poIntroLine.style.display = "block";
-        poIntroLine.textContent = logCfg.introText;
+        poIntroLine.textContent = customCfg.introText;
       } else {
         poIntroLine.style.display = "none";
       }
     }
     if (itemsTable) {
-      itemsTable.classList.toggle("po-table", isPurchaseOrder || isPurchaseReturn);
+      itemsTable.classList.toggle("po-table", isPurchaseOrder || isPurchaseReturn || Boolean(pricedCfg));
+      itemsTable.classList.toggle("iou-table", isIou);
     }
 
     if (thead && tbody) {
@@ -1597,18 +1823,25 @@
           `;
           tbody.appendChild(tr);
         });
-      } else if (isPurchaseOrder || isPurchaseReturn) {
-        // PURCHASE ORDER / PURCHASE RETURN: Ref, Item, Item Specification / Description, Unit, Qty, Unit Price(Rs.), Total Price (Rs.)
-        const specHeader = isPurchaseReturn ? "Description / Reason" : "Item Specification";
+      } else if (isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) {
+        // PURCHASE ORDER / PURCHASE RETURN / BOQ / IOU: Ref, Item, Spec, Unit, Qty, Unit Price(Rs.), Total Price (Rs.)
+        const itemHeader = isIou ? "Particular" : (pricedCfg ? pricedCfg.colItemHeader : "Item");
+        const specHeader = isIou
+          ? "Description / Purpose"
+          : (pricedCfg
+            ? pricedCfg.colSpecHeader
+            : (isPurchaseReturn ? "Description / Reason" : "Item Specification"));
+        const rateHeader = isIou ? "Unit Amount (Rs.)" : (pricedCfg ? pricedCfg.colRateHeader : "Unit Price(Rs.)");
+        const totalHeader = isIou ? "Total (Rs.)" : (pricedCfg ? pricedCfg.colTotalHeader : "Total Price (Rs.)");
         thead.innerHTML = `
           <tr>
             <th class="col-po-ref">Ref</th>
-            <th class="col-po-item">Item</th>
-            <th class="col-po-spec">${specHeader}</th>
+            <th class="col-po-item">${escapeHtml(itemHeader)}</th>
+            <th class="col-po-spec">${escapeHtml(specHeader)}</th>
             <th class="col-po-unit">Unit</th>
             <th class="col-po-qty">Qty</th>
-            <th class="col-po-rate">Unit Price(Rs.)</th>
-            <th class="col-po-total">Total Price (Rs.)</th>
+            <th class="col-po-rate">${escapeHtml(rateHeader)}</th>
+            <th class="col-po-total">${escapeHtml(totalHeader)}</th>
           </tr>
         `;
         tbody.innerHTML = "";
@@ -1665,6 +1898,10 @@
     }
 
     // Totals Section Handling
+    const totalsSecContainer = document.querySelector(".totals-section-container");
+    if (totalsSecContainer) {
+      totalsSecContainer.classList.toggle("iou-totals-mode", isIou);
+    }
     const invTotalsSec = document.getElementById("invoiceTotalsSection");
     const delivTotalsSec = document.getElementById("deliveryTotalsSection");
     const poTotalsSec = document.getElementById("poTotalsSection");
@@ -1693,20 +1930,50 @@
       setText("prevPoVatLabel", `VAT ${invoiceData.financials.vatRate !== undefined ? invoiceData.financials.vatRate : 18}%`);
       setText("prevPoVatAmount", formatMoney(calcData.vatAmount));
       setText("prevPoGrandTotal", formatMoney(calcData.grandTotal));
-    } else if (isPurchaseReturn) {
+    } else if (isPurchaseReturn || pricedCfg || isIou) {
       if (invTotalsSec) invTotalsSec.style.display = "none";
       if (delivTotalsSec) delivTotalsSec.style.display = "none";
       if (poTotalsSec) poTotalsSec.style.display = "none";
       if (prTotalsSec) prTotalsSec.style.display = "flex";
 
-      const pr = invoiceData.pr || {};
-      const origRefText = (pr.origRef && pr.origRef.trim()) ? `Ref Original PO / Inv - ${pr.origRef.trim()}` : "";
-      setText("prevPrOrigRefInline", origRefText);
+      const prVatRow = document.getElementById("prVatRow");
+      const prPaidRow = document.getElementById("prPaidRow");
 
-      setText("prevPrSubTotal", formatMoney(calcData.subtotal));
-      setText("prevPrVatLabel", `VAT(${invoiceData.financials.vatRate !== undefined ? invoiceData.financials.vatRate : 18}%)`);
-      setText("prevPrVatAmount", formatMoney(calcData.vatAmount));
-      setText("prevPrGrandTotal", formatMoney(calcData.grandTotal));
+      if (isIou) {
+        setText("prevPrOrigRefInline", "");
+        setText("prevPrSubTotalLabel", "Total Debt");
+        setText("prevPrSubTotal", `Rs. ${formatMoney(calcData.subtotal)}`);
+        if (prVatRow) prVatRow.style.display = "none";
+        if (prPaidRow) prPaidRow.style.display = "table-row";
+        setText("prevPrPaidAmount", `Rs. ${formatMoney(calcData.paid)}`);
+        setText("prevPrTotalLabel", "BALANCE OWED");
+        setText("prevPrGrandTotal", `Rs. ${formatMoney(calcData.balance)}`);
+      } else if (pricedCfg) {
+        const bucket = ensureLogisticsBucket(docType);
+        const refVal = (pricedCfg.inlineRefKey && bucket[pricedCfg.inlineRefKey]) ? String(bucket[pricedCfg.inlineRefKey]).trim() : "";
+        setText("prevPrOrigRefInline", refVal ? `${pricedCfg.inlineRefPrefix} - ${refVal}` : "");
+        setText("prevPrSubTotalLabel", pricedCfg.subTotalLabel);
+        setText("prevPrSubTotal", formatMoney(calcData.subtotal));
+        if (prVatRow) prVatRow.style.display = pricedCfg.hasVat ? "table-row" : "none";
+        setText("prevPrVatLabel", `VAT(${invoiceData.financials.vatRate !== undefined ? invoiceData.financials.vatRate : 18}%)`);
+        setText("prevPrVatAmount", formatMoney(calcData.vatAmount));
+        if (prPaidRow) prPaidRow.style.display = pricedCfg.hasPaidBalance ? "table-row" : "none";
+        setText("prevPrPaidAmount", formatMoney(calcData.paid));
+        setText("prevPrTotalLabel", pricedCfg.totalLabel);
+        setText("prevPrGrandTotal", formatMoney(pricedCfg.hasPaidBalance ? calcData.balance : calcData.grandTotal));
+      } else {
+        const pr = invoiceData.pr || {};
+        const origRefText = (pr.origRef && pr.origRef.trim()) ? `Ref Original PO / Inv - ${pr.origRef.trim()}` : "";
+        setText("prevPrOrigRefInline", origRefText);
+        setText("prevPrSubTotalLabel", "Sub Total");
+        setText("prevPrSubTotal", formatMoney(calcData.subtotal));
+        if (prVatRow) prVatRow.style.display = "table-row";
+        setText("prevPrVatLabel", `VAT(${invoiceData.financials.vatRate !== undefined ? invoiceData.financials.vatRate : 18}%)`);
+        setText("prevPrVatAmount", formatMoney(calcData.vatAmount));
+        if (prPaidRow) prPaidRow.style.display = "none";
+        setText("prevPrTotalLabel", "TOTAL");
+        setText("prevPrGrandTotal", formatMoney(calcData.grandTotal));
+      }
     } else {
       if (invTotalsSec) invTotalsSec.style.display = "block";
       if (delivTotalsSec) delivTotalsSec.style.display = "none";
@@ -1728,7 +1995,7 @@
     const bankBlock = document.getElementById("prevBankBlock");
     const paymentSection = document.getElementById("paymentSectionContainer");
 
-    if (isDelivery || isPurchaseOrder || isPurchaseReturn) {
+    if (isDelivery || isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) {
       if (paymentSection) paymentSection.style.display = "none";
     } else {
       if (bankBlock) {
@@ -1788,19 +2055,46 @@
       }
     }
 
-    // Terms vs Delivery Details vs Purchase Order / Return / Logistics Details Section
+    // Terms vs Delivery Details vs Purchase Order / Return / Logistics / IOU Details Section
     const termsSection = document.getElementById("termsSectionContainer");
     const deliverySection = document.getElementById("deliveryDetailsSectionContainer");
     const poDetailsSection = document.getElementById("poDetailsSectionContainer");
     const prDetailsSection = document.getElementById("prDetailsSectionContainer");
     const logisticsSection = document.getElementById("logisticsDetailsSectionContainer");
+    const iouBottomSection = document.getElementById("iouBottomSection");
 
-    if (isDeliveryNote) {
+    if (isIou) {
+      if (termsSection) termsSection.style.display = "none";
+      if (deliverySection) deliverySection.style.display = "none";
+      if (poDetailsSection) poDetailsSection.style.display = "none";
+      if (prDetailsSection) prDetailsSection.style.display = "none";
+      if (logisticsSection) logisticsSection.style.display = "none";
+      if (iouBottomSection) iouBottomSection.style.display = "flex";
+
+      const iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
+      setText("prevIouRepayDate", iou.repayDate ? formatDate(iou.repayDate) : "____ / ____ / ________");
+      setText("prevIouPaymentMethod", iou.paymentMethod || "Cash / Bank Transfer / Other");
+      setText("prevIouAdditionalNotes", iou.additionalNotes || "");
+      setText("prevIouTerms", iou.terms || defaultInvoiceData.iou.terms);
+      setText("prevIouSigDebtorName", iou.debtorName || "");
+      setText("prevIouSigAuthName", iou.authName || "");
+      setText("prevIouSigAuthDesig", iou.authDesig || "");
+      setText("prevIouSigWitnessName", iou.witnessName || "");
+      setText("prevIouOfficeSettled", calcData.paid > 0 ? `Rs. ${formatMoney(calcData.paid)}` : "Rs. ________");
+      setText("prevIouOfficeBalance", calcData.subtotal > 0 ? `Rs. ${formatMoney(calcData.balance)}` : "Rs. ________");
+      setText("prevIouOfficeDate", iou.settlementDate ? formatDate(iou.settlementDate) : "____ / ____ / ______");
+
+      const status = iou.status || "Pending";
+      document.getElementById("chkIouPending")?.classList.toggle("checked", status === "Pending");
+      document.getElementById("chkIouPartial")?.classList.toggle("checked", status === "Partially Paid");
+      document.getElementById("chkIouSettled")?.classList.toggle("checked", status === "Fully Settled");
+    } else if (isDeliveryNote) {
       if (termsSection) termsSection.style.display = "none";
       if (deliverySection) deliverySection.style.display = "block";
       if (poDetailsSection) poDetailsSection.style.display = "none";
       if (prDetailsSection) prDetailsSection.style.display = "none";
       if (logisticsSection) logisticsSection.style.display = "none";
+      if (iouBottomSection) iouBottomSection.style.display = "none";
 
       const del = invoiceData.delivery || {};
       setText("prevCollectorName", del.collectorName || "");
@@ -1808,19 +2102,20 @@
       setText("prevCollectionDate", formatDate(del.collectionDate));
       setText("prevCollectionTime", formatTime(del.collectionTime));
       setText("prevVehicleNo", del.vehicleNo || "");
-    } else if (logCfg) {
+    } else if (customCfg) {
       if (termsSection) termsSection.style.display = "none";
       if (deliverySection) deliverySection.style.display = "none";
       if (poDetailsSection) poDetailsSection.style.display = "none";
       if (prDetailsSection) prDetailsSection.style.display = "none";
       if (logisticsSection) logisticsSection.style.display = "block";
+      if (iouBottomSection) iouBottomSection.style.display = "none";
 
-      setText("prevLogisticsTitle", logCfg.detailsTitle);
+      setText("prevLogisticsTitle", customCfg.detailsTitle);
       const bucket = ensureLogisticsBucket(docType);
       const gridEl = document.getElementById("prevLogisticsGrid");
       if (gridEl) {
         gridEl.innerHTML = "";
-        logCfg.fields.forEach(f => {
+        customCfg.fields.forEach(f => {
           const row = document.createElement("div");
           row.className = "po-meta-row";
           row.innerHTML = `
@@ -1832,7 +2127,7 @@
         });
       }
 
-      const noteVal = bucket.note !== undefined ? bucket.note : logCfg.defaultNote;
+      const noteVal = bucket.note !== undefined ? bucket.note : customCfg.defaultNote;
       const noteBlock = document.getElementById("prevLogisticsNoteBlock");
       if (noteBlock) {
         noteBlock.style.display = (noteVal && noteVal.trim().length > 0) ? "block" : "none";
@@ -1844,6 +2139,7 @@
       if (poDetailsSection) poDetailsSection.style.display = "block";
       if (prDetailsSection) prDetailsSection.style.display = "none";
       if (logisticsSection) logisticsSection.style.display = "none";
+      if (iouBottomSection) iouBottomSection.style.display = "none";
 
       const po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
       setText("prevPoProjectRef", po.projectRef || "");
@@ -1860,6 +2156,7 @@
       if (poDetailsSection) poDetailsSection.style.display = "none";
       if (prDetailsSection) prDetailsSection.style.display = "block";
       if (logisticsSection) logisticsSection.style.display = "none";
+      if (iouBottomSection) iouBottomSection.style.display = "none";
 
       const pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
       setText("prevPrOrigRef", pr.origRef || "");
@@ -1878,6 +2175,7 @@
       if (poDetailsSection) poDetailsSection.style.display = "none";
       if (prDetailsSection) prDetailsSection.style.display = "none";
       if (logisticsSection) logisticsSection.style.display = "none";
+      if (iouBottomSection) iouBottomSection.style.display = "none";
 
       setText("prevTermValidity", invoiceData.terms.validity);
       setText("prevTermDelivery", invoiceData.terms.delivery);
@@ -1986,6 +2284,7 @@
 
         invoiceData.po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
         invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
+        invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
         if (!invoiceData.logistics || typeof invoiceData.logistics !== "object") {
           invoiceData.logistics = {};
         }
