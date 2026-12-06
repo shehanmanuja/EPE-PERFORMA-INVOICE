@@ -602,6 +602,210 @@
 }
 
 /* ---------------------------------------------------------
+   PURCHASE ORDER SPECIFIC STYLING (Matches Template Table + PO Layout)
+   --------------------------------------------------------- */
+.po-intro-line {
+  font-size: 9.8px;
+  font-weight: 500;
+  color: #1a1a1a;
+  margin-bottom: 6px;
+}
+
+.items-table.po-table th {
+  font-size: 8.8px;
+  padding: 5.5px 4px;
+  white-space: nowrap;
+}
+
+.col-po-ref {
+  width: 5%;
+  text-align: center;
+}
+
+.col-po-item {
+  width: 18%;
+  text-align: left;
+  word-break: break-word;
+  line-height: 1.32;
+}
+
+.col-po-spec {
+  width: 29%;
+  text-align: left;
+  word-break: break-word;
+  line-height: 1.32;
+}
+
+.col-po-unit {
+  width: 7%;
+  text-align: center;
+}
+
+.col-po-qty {
+  width: 7%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-po-rate {
+  width: 17%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.col-po-total {
+  width: 17%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* Purchase Order Ref Quotation & Totals Layout */
+.po-totals-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.po-ref-quotation {
+  padding-top: 3px;
+  font-size: 9.8px;
+  font-weight: 600;
+  color: #222222;
+}
+
+.po-totals-box {
+  width: 34% !important;
+}
+
+.po-mid-total-row td {
+  border-top: 1px solid var(--inv-border);
+}
+
+/* Purchase Order Bottom Details Section */
+.po-details-section {
+  font-size: 9.2px;
+  line-height: 1.42;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+}
+
+.po-meta-grid,
+.po-delivery-grid {
+  display: table;
+  width: 100%;
+  font-size: 9.2px;
+}
+
+.po-meta-row {
+  display: table-row;
+}
+
+.po-meta-label {
+  display: table-cell;
+  text-align: left;
+  padding: 1.5px 6px 1.5px 0;
+  font-weight: 600;
+  color: #222222;
+  width: 118px;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.po-meta-colon {
+  display: table-cell;
+  padding: 1.5px 6px 1.5px 0;
+  width: 8px;
+  text-align: center;
+  vertical-align: top;
+}
+
+.po-meta-val {
+  display: table-cell;
+  text-align: left;
+  padding: 1.5px 0;
+  color: #1a1a1a;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
+.po-contact-intro {
+  margin-top: 10px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 9.4px;
+  color: #1a1a1a;
+}
+
+.po-note-block {
+  margin-top: 10px;
+}
+
+.po-note-title {
+  font-weight: 800;
+  font-size: 9.6px;
+  margin-bottom: 3px;
+  color: #111111;
+}
+
+.po-note-content {
+  font-size: 8.8px;
+  line-height: 1.45;
+  color: #222222;
+  white-space: pre-line;
+}
+
+.pr-serial-sub {
+  font-size: 8.2px;
+  color: #555555;
+  margin-top: 2px;
+}
+
+/* Logistics / Warehouse / Material Request Table Columns */
+.col-lg-no {
+  width: 5.5%;
+  text-align: center;
+}
+
+.col-lg-item {
+  width: 19%;
+  text-align: left;
+  word-break: break-word;
+  line-height: 1.32;
+}
+
+.col-lg-model {
+  width: 26%;
+  text-align: left;
+  word-break: break-word;
+  line-height: 1.32;
+}
+
+.col-lg-unit {
+  width: 8%;
+  text-align: center;
+}
+
+.col-lg-qty {
+  width: 7.5%;
+  text-align: center;
+  font-weight: 600;
+}
+
+.col-lg-serial {
+  width: 34%;
+  text-align: left;
+  word-break: break-word;
+  line-height: 1.32;
+}
+
+.logistics-grid .po-meta-label {
+  width: 155px;
+}
+
+/* ---------------------------------------------------------
    FOOTER SECTION: Note, Partner Logos & Partner Notice
    (Hidden in HTML as it is pre-printed in background.jpg)
    --------------------------------------------------------- */
