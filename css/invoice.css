@@ -806,6 +806,312 @@
 }
 
 /* ---------------------------------------------------------
+   I OWE YOU / DEBT NOTE SPECIFIC STYLING (Matches Template Grey Style)
+   --------------------------------------------------------- */
+.iou-banner {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: #111111;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--inv-border);
+  margin-bottom: 5px;
+}
+
+.iou-banner-accent {
+  display: none;
+}
+
+.iou-banner-section {
+  margin-bottom: 6px;
+}
+
+.iou-top-section {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+
+.iou-col-left {
+  flex: 0.92;
+}
+
+.iou-col-right {
+  flex: 1.08;
+}
+
+.iou-kv-grid {
+  display: table;
+  width: 100%;
+  font-size: 9.2px;
+}
+
+.iou-kv-row {
+  display: table-row;
+}
+
+.iou-kv-lbl {
+  display: table-cell;
+  font-weight: 600;
+  color: #333333;
+  padding: 2px 6px 2px 0;
+  white-space: nowrap;
+  width: 1%;
+  vertical-align: top;
+}
+
+.iou-kv-col {
+  display: table-cell;
+  width: 8px;
+  text-align: center;
+  padding: 2px 6px 2px 0;
+  vertical-align: top;
+}
+
+.iou-kv-val {
+  display: table-cell;
+  padding: 2px 0;
+  font-weight: 500;
+  color: #222222;
+  vertical-align: top;
+}
+
+/* IOU Table Header inherits standard .items-table grey (#505358) & #bfbfbf borders */
+.items-table.iou-table th {
+  font-size: 8.6px;
+  padding: 5px 4px;
+}
+
+.items-table.iou-table td {
+  padding: 4.5px 5px;
+}
+
+.iou-totals-mode {
+  margin-bottom: 12px !important;
+}
+
+.iou-sheet-mode .invoice-header {
+  margin-bottom: 12px;
+}
+
+.iou-sheet-mode .items-table-container {
+  margin-bottom: 10px;
+}
+
+.iou-totals-mode .totals-section.po-totals-box {
+  width: 36% !important;
+}
+
+/* Bottom Sections */
+.iou-bottom-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.iou-subblock {
+  margin-bottom: 2px;
+}
+
+.iou-ack-text {
+  font-size: 8.8px;
+  line-height: 1.4;
+  color: #222222;
+  margin-bottom: 5px;
+}
+
+.iou-inline-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 8.8px;
+  margin-bottom: 4px;
+}
+
+.iou-inline-item {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.iou-inline-lbl {
+  font-weight: 700;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.iou-inline-line {
+  min-width: 105px;
+  padding: 0 2px;
+  font-weight: 500;
+  color: #222222;
+}
+
+.iou-inline-val {
+  font-weight: 500;
+  color: #222222;
+}
+
+.iou-notes-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 8.8px;
+}
+
+.iou-notes-line {
+  flex: 1;
+  font-weight: 500;
+  color: #222222;
+}
+
+.iou-terms-list {
+  font-size: 8.5px;
+  line-height: 1.42;
+  color: #333333;
+  white-space: pre-line;
+}
+
+/* 6. Signatures */
+.iou-sig-grid {
+  display: flex;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.iou-sig-card {
+  flex: 1;
+  padding: 0 2px;
+}
+
+.iou-sig-card-mid {
+  border-left: 1px solid var(--inv-border);
+  border-right: 1px solid var(--inv-border);
+  padding: 0 12px;
+}
+
+.iou-sig-header {
+  background: var(--inv-table-header);
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-align: center;
+  padding: 3px 6px;
+  margin-bottom: 5px;
+}
+
+.iou-sig-rows {
+  display: table;
+  width: 100%;
+  font-size: 8.2px;
+}
+
+.iou-sig-row {
+  display: table-row;
+}
+
+.iou-sig-row span:nth-child(1) {
+  display: table-cell;
+  width: 52px;
+  font-weight: 600;
+  color: #333333;
+  padding: 2.5px 3px 1.5px 0;
+  white-space: nowrap;
+}
+
+.iou-sig-row span:nth-child(2) {
+  display: table-cell;
+  width: 6px;
+  text-align: center;
+  padding: 2.5px 3px 1.5px 0;
+}
+
+.iou-sig-line {
+  display: table-cell;
+  border-bottom: 1px solid var(--inv-border);
+  padding: 2.5px 2px 1px 2px;
+  font-weight: 500;
+  color: #222222;
+}
+
+.iou-date-dots {
+  border-bottom: none;
+  font-size: 8px;
+  color: #555555;
+  letter-spacing: 0.3px;
+}
+
+/* For Office Use Only */
+.iou-office-box {
+  background: #f8f9fa;
+  border: 1px solid var(--inv-border);
+  padding: 6px 10px;
+  margin-top: 2px;
+}
+
+.iou-office-badge {
+  display: inline-block;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #111111;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.iou-office-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 8.5px;
+  color: #222222;
+  margin-bottom: 4px;
+}
+
+.iou-office-sep {
+  color: var(--inv-border);
+}
+
+.iou-office-status-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 8.5px;
+  color: #222222;
+}
+
+.iou-status-title {
+  font-weight: 700;
+}
+
+.iou-chk-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.iou-chk-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #555555;
+  background: #ffffff;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.iou-chk-box.checked::after {
+  content: "✓";
+  color: #1a1a1a;
+}
+
+/* ---------------------------------------------------------
    FOOTER SECTION: Note, Partner Logos & Partner Notice
    (Hidden in HTML as it is pre-printed in background.jpg)
    --------------------------------------------------------- */
