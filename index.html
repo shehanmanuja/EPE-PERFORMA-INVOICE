@@ -70,6 +70,14 @@
                 <option value="QUOTATION">2. QUOTATION</option>
                 <option value="TAX INVOICE">3. TAX INVOICE</option>
                 <option value="DELIVERY NOTE">4. DELIVERY NOTE</option>
+                <option value="PURCHASE ORDER">5. PURCHASE ORDER</option>
+                <option value="PURCHASE RETURN">6. PURCHASE RETURN</option>
+                <option value="GOODS DISPATCH NOTE">7. GOODS DISPATCH NOTE</option>
+                <option value="GOODS RECEIVE NOTE">8. GOODS RECEIVE NOTE</option>
+                <option value="GOODS RETURNED NOTE">9. GOODS RETURNED NOTE</option>
+                <option value="GOODS TRANSFER NOTE">10. GOODS TRANSFER NOTE</option>
+                <option value="GOODS ISSUANCE NOTE">11. GOODS ISSUANCE NOTE</option>
+                <option value="MATERIAL REQUEST FORM">12. MATERIAL REQUEST FORM</option>
               </select>
             </div>
             <div class="form-row">
@@ -97,11 +105,11 @@
         <!-- 2. Customer Information -->
         <div class="card-section">
           <div class="card-title-bar">
-            <h3>Customer Information</h3>
+            <h3 id="customerCardTitle">Customer Information</h3>
           </div>
           <div class="card-body">
             <div class="form-group">
-              <label>Customer Name :</label>
+              <label id="lblCustName">Customer Name :</label>
               <input type="text" id="inputCustName" placeholder="Client or Company Name">
             </div>
             <div class="form-group">
@@ -139,7 +147,7 @@
           </div>
         </div>
 
-        <!-- 4. Calculations & Taxes (For Invoices) -->
+        <!-- 4. Calculations & Taxes (For Invoices & Purchase Orders) -->
         <div class="card-section" id="sectionTaxPayment">
           <div class="card-title-bar">
             <h3>Tax &amp; Payment Summary</h3>
@@ -149,6 +157,22 @@
               <div class="calc-row">
                 <span>Subtotal:</span>
                 <span id="summarySubtotal" style="font-weight: 700;">0.00</span>
+              </div>
+              <div class="calc-row" id="poNbtToggleRow" style="display: none;">
+                <label class="switch-label">
+                  <input type="checkbox" id="chkEnableNbt" class="switch-input">
+                  <span class="switch-slider"></span>
+                  <span>Enable NBT Calculation</span>
+                </label>
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <input type="number" id="inputNbtRate" style="width: 60px; padding: 4px;" value="2" min="0" max="100"
+                    step="0.1">
+                  <span>%</span>
+                </div>
+              </div>
+              <div class="calc-row" id="poNbtAmountRow" style="display: none;">
+                <span>NBT Amount:</span>
+                <span id="summaryNbt" style="font-weight: 600;">0.00</span>
               </div>
               <div class="calc-row">
                 <label class="switch-label">
@@ -170,12 +194,12 @@
                 <span>Grand Total:</span>
                 <span id="summaryGrandTotal">0.00</span>
               </div>
-              <div class="calc-row" style="margin-top: 6px;">
+              <div class="calc-row" id="paidAmountRow" style="margin-top: 6px;">
                 <span>Paid / Advance:</span>
                 <input type="number" id="inputPaidAmount" step="0.01" style="width: 140px; text-align: right;"
                   placeholder="0.00">
               </div>
-              <div class="calc-row" style="font-size: 14px; font-weight: 700; color: #10b981;">
+              <div class="calc-row" id="balanceDueRow" style="font-size: 14px; font-weight: 700; color: #10b981;">
                 <span>Balance Due:</span>
                 <span id="summaryBalance">0.00</span>
               </div>
@@ -190,7 +214,8 @@
           </div>
           <div class="card-body">
             <div class="calc-summary-grid">
-              <div class="calc-row highlight" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #003b71; border-radius: 6px;">
+              <div class="calc-row highlight"
+                style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #003b71; border-radius: 6px;">
                 <span style="font-size: 13.5px; font-weight: 700; color: #ffffff;">Total Quantity:</span>
                 <span id="editorTotalQty" style="font-size: 18px; font-weight: 800; color: #ffffff;">0</span>
               </div>
@@ -270,6 +295,127 @@
           </div>
         </div>
 
+        <!-- 8. Purchase Order Details (For Purchase Order) -->
+        <div class="card-section" id="sectionPoDetails" style="display: none;">
+          <div class="card-title-bar">
+            <h3>Purchase Order &amp; Delivery Details</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label>Ref Quotation :</label>
+              <input type="text" id="inputPoRefQuotation" placeholder="e.g. EPEQT0113">
+            </div>
+            <div class="form-group">
+              <label>Project References :</label>
+              <input type="text" id="inputPoProjectRef" placeholder="Enter project references">
+            </div>
+            <div class="form-group">
+              <label>Remarks :</label>
+              <textarea id="inputPoRemarks" rows="2" placeholder="Enter remarks"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Contact 01 :</label>
+                <input type="text" id="inputPoContact01" placeholder="Name / Phone No">
+              </div>
+              <div class="form-group">
+                <label>Contact 02 :</label>
+                <input type="text" id="inputPoContact02" placeholder="Name / Phone No">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1.3;">
+                <label>Delivery Location :</label>
+                <input type="text" id="inputPoDeliveryLocation" placeholder="Site / Store location">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>Delivery Date :</label>
+                <input type="text" id="inputPoDeliveryDate" placeholder="e.g. 15/12/2026">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Delivery Address :</label>
+              <textarea id="inputPoDeliveryAddress" rows="2" placeholder="Full delivery address"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Note :</label>
+              <textarea id="inputPoNote" rows="5"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. Purchase Return Details (For Purchase Return) -->
+        <div class="card-section" id="sectionPrDetails" style="display: none;">
+          <div class="card-title-bar">
+            <h3>Purchase Return Details</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Original PO / Invoice No :</label>
+                <input type="text" id="inputPrOrigRef" placeholder="e.g. EPEPO261206-01">
+              </div>
+              <div class="form-group">
+                <label>GRN / Delivery Note Ref :</label>
+                <input type="text" id="inputPrGrnRef" placeholder="e.g. GRN-2026-104">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1.3;">
+                <label>Reason for Return :</label>
+                <input type="text" id="inputPrReason" placeholder="e.g. Defective / Damaged / Wrong Item">
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>Action Requested :</label>
+                <input type="text" id="inputPrAction" placeholder="e.g. Credit Note / Replacement">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Remarks :</label>
+              <textarea id="inputPrRemarks" rows="2" placeholder="Additional inspection or return remarks"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Contact Person :</label>
+                <input type="text" id="inputPrContact" placeholder="Name / Phone No">
+              </div>
+              <div class="form-group">
+                <label>Return Date :</label>
+                <input type="text" id="inputPrReturnDate" placeholder="e.g. 06/12/2026">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex: 1.4;">
+                <label>Return / Pickup Address :</label>
+                <textarea id="inputPrAddress" rows="2" placeholder="Warehouse / Supplier return address"></textarea>
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label>Vehicle / Courier No :</label>
+                <input type="text" id="inputPrVehicle" placeholder="e.g. WP CAB-4821">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Note :</label>
+              <textarea id="inputPrNote" rows="5"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. Logistics / Warehouse / Request Details (Dynamic for GDN, GRN, GRTN, GTN, GIN, MRF) -->
+        <div class="card-section" id="sectionLogisticsDetails" style="display: none;">
+          <div class="card-title-bar">
+            <h3 id="logisticsCardTitle">Document Details</h3>
+          </div>
+          <div class="card-body">
+            <div id="logisticsFieldsEditor" style="display: flex; flex-direction: column; gap: 12px;">
+              <!-- Dynamically populated via app.js -->
+            </div>
+            <div class="form-group">
+              <label>Note :</label>
+              <textarea id="inputLogisticsNote" rows="4"></textarea>
+            </div>
+          </div>
+        </div>
 
       </div>
     </aside>
@@ -368,7 +514,10 @@
 
               <!-- Items Table -->
               <section class="items-table-container">
-                <table class="items-table">
+                <div class="po-intro-line" id="poIntroLine" style="display: none;">
+                  We are Pleased to purchase the following goods from your Organization:
+                </div>
+                <table class="items-table" id="prevItemsTable">
                   <thead id="prevTableHead">
                     <tr>
                       <th class="col-no">NO</th>
@@ -425,6 +574,63 @@
                       <td class="total-val delivery-total-val" id="prevTotalQty">0</td>
                     </tr>
                   </table>
+                </div>
+
+                <!-- Purchase Order Ref Quotation & Totals Layout -->
+                <div class="po-totals-wrapper" id="poTotalsSection" style="display: none;">
+                  <div class="po-ref-quotation" id="prevPoRefQuotation"></div>
+                  <div class="totals-section po-totals-box">
+                    <table class="totals-table">
+                      <tr class="totals-row">
+                        <td class="total-label">Sub Total</td>
+                        <td class="total-colon">:</td>
+                        <td class="total-val" id="prevPoSubTotal">0.00</td>
+                      </tr>
+                      <tr class="totals-row">
+                        <td class="total-label" id="prevPoNbtLabel">NBT 2%</td>
+                        <td class="total-colon">:</td>
+                        <td class="total-val" id="prevPoNbtAmount">0.00</td>
+                      </tr>
+                      <tr class="totals-row po-mid-total-row">
+                        <td class="total-label"></td>
+                        <td class="total-colon"></td>
+                        <td class="total-val" id="prevPoMidTotal">0.00</td>
+                      </tr>
+                      <tr class="totals-row">
+                        <td class="total-label" id="prevPoVatLabel">VAT(18%)</td>
+                        <td class="total-colon">:</td>
+                        <td class="total-val" id="prevPoVatAmount">0.00</td>
+                      </tr>
+                      <tr class="totals-row grand-total-row">
+                        <td class="total-label">TOTAL</td>
+                        <td class="total-colon">:</td>
+                        <td class="total-val" id="prevPoGrandTotal">0.00</td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+                <!-- Purchase Return Ref & Totals Layout -->
+                <div class="po-totals-wrapper" id="prTotalsSection" style="display: none;">
+                  <div class="po-ref-quotation" id="prevPrOrigRefInline"></div>
+                  <div class="totals-section po-totals-box">
+                    <table class="totals-table">
+                      <tr class="totals-row">
+                        <td class="total-label">Sub Total</td>
+                        <td class="total-colon">:</td>
+                        <td class="total-val" id="prevPrSubTotal">0.00</td>
+                      </tr>
+                      <tr class="totals-row">
+                        <td class="total-label" id="prevPrVatLabel">VAT(18%)</td>
+                        <td class="total-colon">:</td>
+                        <td class="total-val" id="prevPrVatAmount">0.00</td>
+                      </tr>
+                      <tr class="totals-row grand-total-row">
+                        <td class="total-label">TOTAL</td>
+                        <td class="total-colon">:</td>
+                        <td class="total-val" id="prevPrGrandTotal">0.00</td>
+                      </tr>
+                    </table>
+                  </div>
                 </div>
               </section>
 
@@ -495,6 +701,134 @@
                     <div class="delivery-detail-colon">:</div>
                     <div class="delivery-detail-val" id="prevVehicleNo"></div>
                   </div>
+                </div>
+              </section>
+
+              <!-- Purchase Order Bottom Section (For Purchase Order) -->
+              <section class="po-details-section" id="poDetailsSectionContainer" style="display: none;">
+                <div class="po-meta-grid">
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Project references</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPoProjectRef"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Remarks</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPoRemarks"></div>
+                  </div>
+                </div>
+
+                <div class="po-contact-intro">
+                  Please be kind enough to contact the below mentioned for delivery details
+                </div>
+
+                <div class="po-delivery-grid">
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Contact 01</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPoContact01"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Contact 02</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPoContact02"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Delivery Location</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPoDeliveryLocation"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Delivery Address</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPoDeliveryAddress"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Delivery Date</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPoDeliveryDate"></div>
+                  </div>
+                </div>
+
+                <div class="po-note-block">
+                  <div class="po-note-title">Note:</div>
+                  <div class="po-note-content" id="prevPoNote"></div>
+                </div>
+              </section>
+
+              <!-- Purchase Return Bottom Section (For Purchase Return) -->
+              <section class="po-details-section" id="prDetailsSectionContainer" style="display: none;">
+                <div class="po-meta-grid">
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Original PO / Invoice</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrOrigRef"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">GRN / Delivery Ref</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrGrnRef"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Reason for Return</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrReason"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Action Requested</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrAction"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Remarks</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrRemarks"></div>
+                  </div>
+                </div>
+
+                <div class="po-contact-intro">
+                  Return Dispatch &amp; Contact Details
+                </div>
+
+                <div class="po-delivery-grid">
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Contact Person</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrContact"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Return / Pickup Addr</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrAddress"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Return Date</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrReturnDate"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Vehicle / Courier No</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrVehicle"></div>
+                  </div>
+                </div>
+
+                <div class="po-note-block">
+                  <div class="po-note-title">Note:</div>
+                  <div class="po-note-content" id="prevPrNote"></div>
+                </div>
+              </section>
+
+              <!-- Logistics / Warehouse / Request Bottom Section (No Signature Lines) -->
+              <section class="po-details-section" id="logisticsDetailsSectionContainer" style="display: none;">
+                <div class="delivery-details-title" id="prevLogisticsTitle">Details</div>
+                <div class="po-meta-grid logistics-grid" id="prevLogisticsGrid">
+                  <!-- Dynamically populated via app.js -->
+                </div>
+                <div class="po-note-block" id="prevLogisticsNoteBlock">
+                  <div class="po-note-title">Note:</div>
+                  <div class="po-note-content" id="prevLogisticsNote"></div>
                 </div>
               </section>
 
