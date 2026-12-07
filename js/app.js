@@ -36,8 +36,11 @@
         { key: "driverName", label: "Driver / Carrier Name", placeholder: "e.g. A. M. Sunil Fernando" },
         { key: "vehicleNo", label: "Vehicle Number", placeholder: "e.g. WP CAB-4821" },
         { key: "dispatchDate", label: "Dispatch Date", placeholder: "e.g. 06/12/2026" },
+        { key: "driverNic", label: "NIC / DL No of the Driver", placeholder: "e.g. 198421004589 / B3491029" },
         { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional dispatch remarks" }
       ],
+      hasSignature: true,
+      signatureLabel: "Signature",
       defaultNote: "a) Goods should be inspected upon arrival at the site or store.\nb) Any discrepancy or transit damage must be reported within 24 hours.\nc) A copy of this Goods Dispatch Note must accompany the delivery."
     },
     "GOODS RECEIVE NOTE": {
@@ -53,7 +56,7 @@
       lastColPlaceholder: "e.g. ALPH-G3-26110019, ALPH-G3-26110020",
       fields: [
         { key: "poRef", label: "Purchase Order No", placeholder: "e.g. EPEPO261206-01" },
-        { key: "supplierInvNo", label: "Supplier Invoice / DO No", placeholder: "e.g. INV-2026-884" },
+        { key: "supplierInvNo", label: "Supplier Invoice / DO No / GD No", placeholder: "e.g. INV-2026-884 / EPEGD261206-01" },
         { key: "storeLocation", label: "Receiving Store / Warehouse", placeholder: "e.g. Eximius Main Warehouse" },
         { key: "receivedDate", label: "Received Date", placeholder: "e.g. 06/12/2026" },
         { key: "receivedBy", label: "Received & Inspected By", placeholder: "e.g. Warehouse Officer" },
@@ -83,6 +86,8 @@
         { key: "itemCondition", label: "Item Condition", placeholder: "e.g. Good / Resalable / Under Inspection" },
         { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional condition or return remarks" }
       ],
+      hasSignature: true,
+      signatureLabel: "Signature",
       defaultNote: "a) Returned goods have been inspected for physical condition and completeness.\nb) Faulty or damaged items are segregated for technical evaluation.\nc) Stock balances will be updated upon verification."
     },
     "GOODS TRANSFER NOTE": {
@@ -104,8 +109,11 @@
         { key: "dispatchedBy", label: "Dispatched By", placeholder: "e.g. Storekeeper Name" },
         { key: "carrierName", label: "Transported / Carried By", placeholder: "e.g. Driver Name / Courier" },
         { key: "vehicleNo", label: "Vehicle Number", placeholder: "e.g. WP CAB-4821" },
+        { key: "driverNic", label: "NIC / DL No", placeholder: "e.g. 198421004589 / B3491029" },
         { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional transfer remarks" }
       ],
+      hasSignature: true,
+      signatureLabel: "Signature",
       defaultNote: "a) Both source and destination store records must be updated upon transfer.\nb) Receiving location should verify quantities and serial numbers on arrival.\nc) Report any transit variance immediately to inventory control."
     },
     "GOODS ISSUANCE NOTE": {
@@ -123,9 +131,9 @@
         { key: "mrRef", label: "Material Request Ref", placeholder: "e.g. EPEMR261206-01" },
         { key: "projectJob", label: "Project / Job Name", placeholder: "e.g. Negombo 30kW Solar Installation" },
         { key: "issuingStore", label: "Issuing Store", placeholder: "e.g. Eximius Main Warehouse" },
-        { key: "department", label: "Department / Team", placeholder: "e.g. Installation & Commissioning" },
-        { key: "issuedTo", label: "Issued To (Technician / Lead)", placeholder: "e.g. Mr. Ruwan Bandara" },
-        { key: "issuedBy", label: "Issued By (Storekeeper)", placeholder: "e.g. Warehouse Officer" },
+        { key: "department", label: "Department / Team / Individual", placeholder: "e.g. Installation & Commissioning" },
+        { key: "issuedTo", label: "Issued To", placeholder: "e.g. Mr. Ruwan Bandara" },
+        { key: "issuedBy", label: "Issued From", placeholder: "e.g. Main Warehouse / Store" },
         { key: "issueDate", label: "Issue Date", placeholder: "e.g. 06/12/2026" },
         { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional issuance remarks" }
       ],
@@ -134,8 +142,8 @@
     "MATERIAL REQUEST FORM": {
       prefix: "EPEMR",
       editorTitle: "Material Request Form Editor",
-      partyCardTitle: "Project / Client / Site Information",
-      partyNameLabel: "Client / Project Name :",
+      partyCardTitle: "Department & Requester Information",
+      partyNameLabel: "Department :",
       detailsTitle: "Material Request Details",
       introText: "Please arrange to supply/issue the following materials as per the requirements below:",
       lastColHeader: "REMARKS",
@@ -145,50 +153,20 @@
       fields: [
         { key: "projectSite", label: "Project / Site Name", placeholder: "e.g. Galle 100kW Commercial Solar" },
         { key: "department", label: "Department / Division", placeholder: "e.g. Engineering & Projects" },
-        { key: "requestedBy", label: "Requested By", placeholder: "e.g. Project Engineer" },
         { key: "requiredDate", label: "Required By Date", placeholder: "e.g. 10/12/2026" },
         { key: "priority", label: "Priority Level", placeholder: "e.g. Normal / Urgent / Critical" },
         { key: "deliveryLocation", label: "Delivery / Site Location", placeholder: "e.g. Galle Project Site" },
         { key: "purpose", label: "Purpose / Justification", placeholder: "e.g. New installation Phase 1" },
         { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional material request remarks" }
       ],
+      hasSignature: true,
+      signatureLabel: "Signature (Required)",
       defaultNote: "a) Please check available warehouse stock prior to raising a Purchase Order.\nb) Urgent requests must include the Required By Date and project reference.\nc) Partial issuances should be noted against this Material Request Form."
     }
   };
 
-  // Configuration for Priced Custom Document Types (BOQ, IOU / Debt Note - No Signatures)
-  const PRICED_DOC_CONFIGS = {
-    "BILL OF QUANTITY": {
-      prefix: "EPEBQ",
-      editorTitle: "Bill of Quantity Editor",
-      partyCardTitle: "Client / Project Information",
-      partyNameLabel: "Client / Company Name :",
-      detailsTitle: "Bill of Quantities Details",
-      introText: "Please find below the detailed Bill of Quantities (BOQ) for the proposed project/works:",
-      itemLabel: "Item / Section",
-      specLabel: "Description / Specification",
-      colItemHeader: "Item",
-      colSpecHeader: "Description / Specification",
-      colRateHeader: "Unit Rate(Rs.)",
-      colTotalHeader: "Amount (Rs.)",
-      inlineRefPrefix: "Drawing / Spec Ref",
-      inlineRefKey: "drawingRef",
-      hasVat: true,
-      hasPaidBalance: false,
-      subTotalLabel: "Sub Total",
-      totalLabel: "TOTAL",
-      fields: [
-        { key: "projectTitle", label: "Project Title", placeholder: "e.g. 50kW On-Grid Rooftop Solar PV System" },
-        { key: "siteLocation", label: "Site / Project Location", placeholder: "e.g. Colombo 03" },
-        { key: "systemScope", label: "System Capacity / Scope", placeholder: "e.g. 50 kWp Supply, Installation & Commissioning" },
-        { key: "drawingRef", label: "Drawing / Spec Ref", placeholder: "e.g. DWG-EPE-2026-01" },
-        { key: "preparedBy", label: "Prepared By", placeholder: "e.g. Engineering & Estimation Dept." },
-        { key: "validity", label: "Validity Period", placeholder: "e.g. 14 Days" },
-        { key: "remarks", label: "Remarks", type: "textarea", placeholder: "Additional BOQ assumptions or exclusions" }
-      ],
-      defaultNote: "a) Quantities listed above are estimated based on preliminary site survey and drawings.\nb) Actual billing will be based on measured/installed quantities upon project completion.\nc) All equipment specifications are subject to technical approval prior to procurement."
-    }
-  };
+  // Configuration for Priced Custom Document Types
+  const PRICED_DOC_CONFIGS = {};
 
   function getLogisticsConfig(docType) {
     return LOGISTICS_DOC_CONFIGS[docType] || null;
@@ -200,6 +178,32 @@
 
   function getCustomDocConfig(docType) {
     return LOGISTICS_DOC_CONFIGS[docType] || PRICED_DOC_CONFIGS[docType] || null;
+  }
+
+  // Configuration for Voucher Document Types (Petty Cash, Advance Payment, Payment Voucher)
+  const VOUCHER_DOC_CONFIGS = {
+    "PETTY CASH VOUCHER": {
+      prefix: "EPEPC",
+      editorTitle: "Petty Cash Voucher Editor",
+      stubTitle: "PETTY CASH",
+      mainTitle: "PETTY CASH VOUCHER"
+    },
+    "ADVANCE PAYMENT VOUCHER": {
+      prefix: "EPEAP",
+      editorTitle: "Advance Payment Voucher Editor",
+      stubTitle: "ADVANCE PAYMENT",
+      mainTitle: "ADVANCE PAYMENT VOUCHER"
+    },
+    "PAYMENT VOUCHER": {
+      prefix: "EPEPV",
+      editorTitle: "Payment Voucher Editor",
+      stubTitle: "PAYMENT VOUCHER",
+      mainTitle: "PAYMENT VOUCHER"
+    }
+  };
+
+  function getVoucherConfig(docType) {
+    return VOUCHER_DOC_CONFIGS[docType] || null;
   }
 
   function ensureLogisticsBucket(docType) {
@@ -264,11 +268,14 @@
     return result + " Only";
   }
 
-  // Auto Reference Number Generator (e.g. EPEPI261106-01, EPEQT261106-01, EPETI261106-01, EPEDN261117-01, EPEPO261117-01, EPEPR261117-01, EPEGD..., EPEBQ..., EPEIO...)
+  // Auto Reference Number Generator (e.g. EPEPI261106-01, EPEQT261106-01, EPETI261106-01, EPEDN261117-01, EPEPO261117-01, EPEPR261117-01, EPEGD..., EPEIOU...)
   function generateRefNumber(docType, dateVal, seq) {
     let prefix = "EPEPI";
     const customCfg = getCustomDocConfig(docType);
-    if (customCfg) {
+    const voucherCfg = getVoucherConfig(docType);
+    if (voucherCfg) {
+      prefix = voucherCfg.prefix;
+    } else if (customCfg) {
       prefix = customCfg.prefix;
     } else if (docType === "QUOTATION") {
       prefix = "EPEQT";
@@ -280,8 +287,8 @@
       prefix = "EPEPO";
     } else if (docType === "PURCHASE RETURN") {
       prefix = "EPEPR";
-    } else if (docType === "I OWE YOU / DEBT NOTE") {
-      prefix = "EPEIO";
+    } else if (docType === "IOU / DEBT NOTE" || docType === "I OWE YOU / DEBT NOTE") {
+      prefix = "EPEIOU";
     }
 
     let dateCode = "261117";
@@ -332,6 +339,7 @@
       name: "Green Horizon Energy Solutions (Pvt)",
       vatNo: "102938475-7000",
       address: "No. 45/2, Nawala Road, Nugegoda, Sri Lanka",
+      requestedBy: "Mr. Kasun Perera",
       phoneNo: "+94 77 345 6789",
       email: "procurement@greenhorizon.lk"
     },
@@ -354,14 +362,15 @@
     },
     pr: {
       origRef: "EPEPO261105-01",
-      grnRef: "GRN-2026-089",
+      grnRef: "GR-2026-089",
       reason: "Defective unit observed during pre-commissioning test",
       action: "Replacement / Credit Note",
       remarks: "Unit packed in original box with all accessories.",
-      contact: "Mr. Kasun Perera (+94 77 234 5678)",
-      address: "No. 45/2, Nawala Road, Nugegoda",
+      returnBy: "Mr. Kasun Perera (+94 77 234 5678)",
       returnDate: getTodayDateString(),
-      vehicle: "WP CAB-4821"
+      vehicle: "WP CAB-4821",
+      driverName: "A. M. Sunil Fernando",
+      driverNic: "198421004589 / B3491029"
     },
     iou: {
       debtorName: "K. M. Ruwan Perera",
@@ -378,6 +387,35 @@
       witnessName: "N. Silva",
       settlementDate: "",
       status: "Pending"
+    },
+    voucher: {
+      department: "Engineering & Site Operations",
+      payeeName: "K. M. Ruwan Perera",
+      natureSummary: "Site travel & urgent hardware accessories",
+      details: "Site travel fuel, cable ties, and MC4 solar connectors for Nugegoda 20kW site.",
+      amount: 12500,
+      amountWords: "",
+      supportingStatus: "To Be Retained",
+      financeNote: "",
+      recoverableFrom: "Nugegoda 20kW Project",
+      recommendedBy: "N. Silva",
+      authorizedBy: "S. Jayawardena",
+      receivedBy: "K. M. Ruwan Perera",
+      incurredBy: "K. M. Ruwan Perera",
+      atfDate: "",
+      atfVoucherNo: "",
+      atfAmount: "",
+      paymentMode: "Bank Transfer / Cheque",
+      allocLedger: "Project Exp",
+      allocAccount: "5020-Site",
+      allocAmount: "12,500.00",
+      payeeBank: "Commercial Bank",
+      payeeBranch: "Nugegoda",
+      payeeAccountNo: "8001234567",
+      txBank: "Hatton National Bank",
+      txBranch: "Kolonnawa",
+      txAccountNo: "194010012587",
+      txRefChequeNo: "TRF-2026-0412"
     },
     items: [
       {
@@ -444,6 +482,7 @@
       name: "",
       vatNo: "",
       address: "",
+      requestedBy: "",
       phoneNo: "",
       email: ""
     },
@@ -471,10 +510,11 @@
       reason: "",
       action: "Credit Note / Replacement",
       remarks: "",
-      contact: "",
-      address: "",
+      returnBy: "",
       returnDate: "",
       vehicle: "",
+      driverName: "",
+      driverNic: "",
       note: "a) Please issue a Credit Note or replacement against this Purchase Return within 07 working days.\nb) A signed copy of this Purchase Return should be handed over with the returned goods/dispatch.\nc) All returned items are accompanied by original packaging, accessories, and warranty documentation where applicable."
     },
     iou: {
@@ -493,6 +533,35 @@
       witnessName: "",
       settlementDate: "",
       status: "Pending"
+    },
+    voucher: {
+      department: "",
+      payeeName: "",
+      natureSummary: "",
+      details: "",
+      amount: 0,
+      amountWords: "",
+      supportingStatus: "",
+      financeNote: "",
+      recoverableFrom: "",
+      recommendedBy: "",
+      authorizedBy: "",
+      receivedBy: "",
+      incurredBy: "",
+      atfDate: "",
+      atfVoucherNo: "",
+      atfAmount: "",
+      paymentMode: "Bank Transfer / Cheque",
+      allocLedger: "",
+      allocAccount: "",
+      allocAmount: "",
+      payeeBank: "",
+      payeeBranch: "",
+      payeeAccountNo: "",
+      txBank: "",
+      txBranch: "",
+      txAccountNo: "",
+      txRefChequeNo: ""
     },
     items: [
       {
@@ -559,7 +628,10 @@
       showBackground: true,
       bgImagePath: "assets/background.jpg",
       showHeaderBrand: true,
-      showFooterBrand: true
+      showFooterBrand: true,
+      showVoucherBackground: true,
+      voucherBgImagePath: "assets/BK.jpg",
+      showVoucherStub: true
     },
     branding: {
       mainLogo: "assets/logo.svg",
@@ -592,9 +664,15 @@
         const parsed = JSON.parse(saved);
         invoiceData = Object.assign({}, defaultInvoiceData, parsed);
         invoiceData.settings = Object.assign({}, defaultInvoiceData.settings, parsed.settings || {});
-        if (!invoiceData.docType || invoiceData.docType === "DELIVERY ORDER") {
+        if (!invoiceData.docType || invoiceData.docType === "DELIVERY ORDER" || invoiceData.docType === "BILL OF QUANTITY") {
           invoiceData.docType = "PROFORMA INVOICE";
+        } else if (invoiceData.docType === "I OWE YOU / DEBT NOTE") {
+          invoiceData.docType = "IOU / DEBT NOTE";
         }
+        if (invoiceData.meta && invoiceData.meta.refNo && /^EPEIO(?!U)/.test(invoiceData.meta.refNo)) {
+          invoiceData.meta.refNo = invoiceData.meta.refNo.replace(/^EPEIO/, "EPEIOU");
+        }
+        invoiceData.customer = Object.assign({}, defaultInvoiceData.customer, invoiceData.customer || {});
         if (!invoiceData.meta) invoiceData.meta = Object.assign({}, defaultInvoiceData.meta);
         if (!invoiceData.meta.refSeq) invoiceData.meta.refSeq = "01";
         if (!invoiceData.meta.date) invoiceData.meta.date = getTodayDateString();
@@ -608,7 +686,7 @@
           invoiceData.customer.name === "Green Horizon Energy Solutions (Pvt) Ltd" ||
           invoiceData.customer.vatNo === "102938475-7000"
         )) {
-          invoiceData.customer = { name: "", vatNo: "", address: "", phoneNo: "", email: "" };
+          invoiceData.customer = { name: "", vatNo: "", address: "", requestedBy: "", phoneNo: "", email: "" };
         }
 
         // Clear legacy sample items if present in localStorage
@@ -632,6 +710,11 @@
         // Migrate quotation reference prefix from old EPEQI to EPEQT
         if (invoiceData.meta && invoiceData.meta.refNo && invoiceData.meta.refNo.startsWith("EPEQI")) {
           invoiceData.meta.refNo = invoiceData.meta.refNo.replace(/^EPEQI/, "EPEQT");
+        }
+
+        // Migrate IOU reference prefix from EPEIO to EPEIOU
+        if (invoiceData.meta && invoiceData.meta.refNo && /^EPEIO(?!U)/.test(invoiceData.meta.refNo)) {
+          invoiceData.meta.refNo = invoiceData.meta.refNo.replace(/^EPEIO/, "EPEIOU");
         }
 
         // Migrate legacy banks object {bank1, bank2, bank3} to array
@@ -683,11 +766,11 @@
             vehicleNo: ""
           };
         }
-        // Ensure purchase order / return / logistics / iou details and financials defaults are initialized
+        // Ensure purchase order / return / logistics / iou / voucher details and financials defaults are initialized
         invoiceData.po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
         invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
         invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
-        invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
+        invoiceData.voucher = Object.assign({}, defaultInvoiceData.voucher, invoiceData.voucher || {});
         if (!invoiceData.logistics || typeof invoiceData.logistics !== "object") {
           invoiceData.logistics = {};
         }
@@ -707,6 +790,14 @@
         }
         if (!invoiceData.settings.bgImagePath) {
           invoiceData.settings.bgImagePath = "assets/background.jpg";
+        }
+        // Always use assets/BK.jpg directly for voucher background (clear any previous uploaded image)
+        const hadUploadedOrEmptyVoucherBg = !invoiceData.settings.voucherBgImagePath ||
+          invoiceData.settings.voucherBgImagePath.trim() === "" ||
+          invoiceData.settings.voucherBgImagePath !== "assets/BK.jpg";
+        invoiceData.settings.voucherBgImagePath = "assets/BK.jpg";
+        if (invoiceData.settings.showVoucherBackground === undefined || hadUploadedOrEmptyVoucherBg) {
+          invoiceData.settings.showVoucherBackground = true;
         }
         // Upgrade logo path if previously stored as .png
         if (!invoiceData.branding || invoiceData.branding.mainLogo === "assets/logo.png") {
@@ -762,7 +853,13 @@
     document.getElementById("btnSampleData")?.addEventListener("click", () => {
       if (confirm("Load sample data?")) {
         invoiceData.customer = JSON.parse(JSON.stringify(sampleSolarInvoiceData.customer));
-        invoiceData.items = JSON.parse(JSON.stringify(sampleSolarInvoiceData.items));
+        if (getVoucherConfig(invoiceData.docType)) {
+          invoiceData.items = [
+            { no: 1, item: "", model: "", desc: "", serialNo: "", remarks: "", unit: "Nos", rate: 0, qty: 1 }
+          ];
+        } else {
+          invoiceData.items = JSON.parse(JSON.stringify(sampleSolarInvoiceData.items));
+        }
         invoiceData.delivery = JSON.parse(JSON.stringify(sampleSolarInvoiceData.delivery));
         invoiceData.po = Object.assign({}, defaultInvoiceData.po, sampleSolarInvoiceData.po, {
           note: invoiceData.po && invoiceData.po.note ? invoiceData.po.note : defaultInvoiceData.po.note
@@ -773,6 +870,7 @@
         invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, sampleSolarInvoiceData.iou, {
           terms: invoiceData.iou && invoiceData.iou.terms ? invoiceData.iou.terms : defaultInvoiceData.iou.terms
         });
+        invoiceData.voucher = Object.assign({}, defaultInvoiceData.voucher, sampleSolarInvoiceData.voucher);
         invoiceData.meta.yourRef = sampleSolarInvoiceData.meta.yourRef;
         invoiceData.financials.paid = sampleSolarInvoiceData.financials.paid;
         saveData();
@@ -783,11 +881,12 @@
 
     document.getElementById("btnClear")?.addEventListener("click", () => {
       if (confirm("Clear all items and form fields?")) {
-        invoiceData.customer = { name: "", vatNo: "", address: "", phoneNo: "", email: "" };
+        invoiceData.customer = { name: "", vatNo: "", address: "", requestedBy: "", phoneNo: "", email: "" };
         invoiceData.delivery = { collectorName: "", nicNumber: "", collectionDate: "", collectionTime: "", vehicleNo: "" };
         invoiceData.po = Object.assign({}, defaultInvoiceData.po);
         invoiceData.pr = Object.assign({}, defaultInvoiceData.pr);
         invoiceData.iou = Object.assign({}, defaultInvoiceData.iou);
+        invoiceData.voucher = Object.assign({}, defaultInvoiceData.voucher);
         invoiceData.logistics = {};
         invoiceData.items = [
           { no: 1, item: "", model: "", desc: "", serialNo: "", remarks: "", unit: "Nos", rate: 0, qty: 1 }
@@ -863,7 +962,10 @@
     const isDeliveryNote = (docType === "DELIVERY NOTE");
     const isPurchaseOrder = (docType === "PURCHASE ORDER");
     const isPurchaseReturn = (docType === "PURCHASE RETURN");
-    const isIou = (docType === "I OWE YOU / DEBT NOTE");
+    const isIou = (docType === "IOU / DEBT NOTE" || docType === "I OWE YOU / DEBT NOTE");
+    const isMrf = (docType === "MATERIAL REQUEST FORM");
+    const voucherCfg = getVoucherConfig(docType);
+    const isVoucher = Boolean(voucherCfg);
     const logCfg = getLogisticsConfig(docType);
     const pricedCfg = getPricedConfig(docType);
     const customCfg = logCfg || pricedCfg;
@@ -873,8 +975,10 @@
     // Document Title in Header
     const titleEl = document.getElementById("editorHeaderTitle");
     if (titleEl) {
-      if (isIou) {
-        titleEl.textContent = "I Owe You / Debt Note Editor";
+      if (isVoucher) {
+        titleEl.textContent = voucherCfg.editorTitle;
+      } else if (isIou) {
+        titleEl.textContent = "IOU / Debt Note Editor";
       } else if (customCfg) {
         titleEl.textContent = customCfg.editorTitle;
       } else if (isDeliveryNote) {
@@ -886,6 +990,15 @@
       } else {
         titleEl.textContent = "Invoice Editor";
       }
+    }
+
+    const btnHeaderAddItem = document.getElementById("btnHeaderAddItem");
+    if (btnHeaderAddItem) {
+      btnHeaderAddItem.style.display = isVoucher ? "none" : "inline-flex";
+    }
+    const secLineItems = document.getElementById("sectionLineItems");
+    if (secLineItems) {
+      secLineItems.style.display = isVoucher ? "none" : "block";
     }
 
     // Customer / Supplier Label in Editor
@@ -919,8 +1032,20 @@
     setInputValue("inputCustName", invoiceData.customer.name);
     setInputValue("inputCustVat", invoiceData.customer.vatNo);
     setInputValue("inputCustAddress", invoiceData.customer.address);
+    setInputValue("inputCustRequestedBy", invoiceData.customer.requestedBy);
     setInputValue("inputCustPhone", invoiceData.customer.phoneNo);
     setInputValue("inputCustEmail", invoiceData.customer.email);
+
+    const custVatGroup = document.getElementById("custVatGroup");
+    const custAddressGroup = document.getElementById("custAddressGroup");
+    const custRequestedByGroup = document.getElementById("custRequestedByGroup");
+    const inputCustNameEl = document.getElementById("inputCustName");
+    if (custVatGroup) custVatGroup.style.display = isMrf ? "none" : "flex";
+    if (custAddressGroup) custAddressGroup.style.display = isMrf ? "none" : "flex";
+    if (custRequestedByGroup) custRequestedByGroup.style.display = isMrf ? "flex" : "none";
+    if (inputCustNameEl) {
+      inputCustNameEl.placeholder = isMrf ? "e.g. Engineering & Projects" : "Client or Company Name";
+    }
 
     // Section Visibility Toggles
     const secCustInfo = document.getElementById("sectionCustomerInfo");
@@ -940,12 +1065,14 @@
     const secPrDetails = document.getElementById("sectionPrDetails");
     const secLogisticsDetails = document.getElementById("sectionLogisticsDetails");
     const secIouDetails = document.getElementById("sectionIouDetails");
+    const secVoucherDetails = document.getElementById("sectionVoucherDetails");
+    const secVoucherSettings = document.getElementById("sectionVoucherSettings");
 
-    const hideVat = isIou || Boolean(pricedCfg && !pricedCfg.hasVat);
-    const showPaidBalance = isIou || (!isQtyOnlyDoc && !isPurchaseOrder && !isPurchaseReturn && (!pricedCfg || pricedCfg.hasPaidBalance));
+    const hideVat = isIou || isVoucher || Boolean(pricedCfg && !pricedCfg.hasVat);
+    const showPaidBalance = isIou || (!isVoucher && !isQtyOnlyDoc && !isPurchaseOrder && !isPurchaseReturn && (!pricedCfg || pricedCfg.hasPaidBalance));
 
-    if (secCustInfo) secCustInfo.style.display = isIou ? "none" : "block";
-    if (secTax) secTax.style.display = isQtyOnlyDoc ? "none" : "block";
+    if (secCustInfo) secCustInfo.style.display = (isIou || isVoucher) ? "none" : "block";
+    if (secTax) secTax.style.display = (isQtyOnlyDoc || isVoucher) ? "none" : "block";
     if (poNbtToggleRow) poNbtToggleRow.style.display = isPurchaseOrder ? "flex" : "none";
     if (poNbtAmountRow) poNbtAmountRow.style.display = isPurchaseOrder ? "flex" : "none";
     if (vatToggleRow) vatToggleRow.style.display = hideVat ? "none" : "flex";
@@ -954,13 +1081,19 @@
     if (paidAmountLabel) paidAmountLabel.textContent = (isIou || (pricedCfg && pricedCfg.hasPaidBalance)) ? "Paid / Settled:" : "Paid / Advance:";
     if (balanceDueRow) balanceDueRow.style.display = showPaidBalance ? "flex" : "none";
     if (secDeliverySummary) secDeliverySummary.style.display = isQtyOnlyDoc ? "block" : "none";
-    if (secBank) secBank.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) ? "none" : "block";
-    if (secTerms) secTerms.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) ? "none" : "block";
+    if (secBank) secBank.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou || isVoucher) ? "none" : "block";
+    if (secTerms) secTerms.style.display = (isQtyOnlyDoc || isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou || isVoucher) ? "none" : "block";
     if (secDelivery) secDelivery.style.display = isDeliveryNote ? "block" : "none";
     if (secPoDetails) secPoDetails.style.display = isPurchaseOrder ? "block" : "none";
     if (secPrDetails) secPrDetails.style.display = isPurchaseReturn ? "block" : "none";
     if (secLogisticsDetails) secLogisticsDetails.style.display = customCfg ? "block" : "none";
     if (secIouDetails) secIouDetails.style.display = isIou ? "block" : "none";
+    if (secVoucherDetails) secVoucherDetails.style.display = isVoucher ? "block" : "none";
+    if (secVoucherSettings) secVoucherSettings.style.display = isVoucher ? "block" : "none";
+
+    if (isVoucher) {
+      configureVoucherEditorVisibility(docType, voucherCfg);
+    }
 
     if (customCfg) {
       renderLogisticsEditor(docType, customCfg);
@@ -1010,10 +1143,11 @@
     setInputValue("inputPrReason", invoiceData.pr.reason);
     setInputValue("inputPrAction", invoiceData.pr.action);
     setInputValue("inputPrRemarks", invoiceData.pr.remarks);
-    setInputValue("inputPrContact", invoiceData.pr.contact);
-    setInputValue("inputPrAddress", invoiceData.pr.address);
+    setInputValue("inputPrReturnBy", invoiceData.pr.returnBy);
     setInputValue("inputPrReturnDate", invoiceData.pr.returnDate);
     setInputValue("inputPrVehicle", invoiceData.pr.vehicle);
+    setInputValue("inputPrDriverName", invoiceData.pr.driverName);
+    setInputValue("inputPrDriverNic", invoiceData.pr.driverNic);
     setInputValue("inputPrNote", invoiceData.pr.note);
 
     // IOU / Debt Note Details Fields
@@ -1034,6 +1168,36 @@
     setInputValue("inputIouSettlementDate", invoiceData.iou.settlementDate);
     setInputValue("inputIouStatus", invoiceData.iou.status || "Pending");
 
+    // Voucher Details & Layout Settings Fields
+    invoiceData.voucher = Object.assign({}, defaultInvoiceData.voucher, invoiceData.voucher || {});
+    setInputValue("inputVoucherDept", invoiceData.voucher.department);
+    setInputValue("inputVoucherPayee", invoiceData.voucher.payeeName);
+    setInputValue("inputVoucherPaymentMode", invoiceData.voucher.paymentMode || "Bank Transfer / Cheque");
+    setInputValue("inputVoucherNatureSummary", invoiceData.voucher.natureSummary);
+    setInputValue("inputVoucherDetails", invoiceData.voucher.details);
+    setInputValue("inputVoucherAmount", invoiceData.voucher.amount > 0 ? invoiceData.voucher.amount : "");
+    setInputValue("inputVoucherAmountWords", invoiceData.voucher.amountWords);
+    setInputValue("inputVoucherSupportingStatus", invoiceData.voucher.supportingStatus || "");
+    setInputValue("inputVoucherRecoverable", invoiceData.voucher.recoverableFrom);
+    setInputValue("inputVoucherFinanceNote", invoiceData.voucher.financeNote);
+    setInputValue("inputVoucherAllocLedger", invoiceData.voucher.allocLedger);
+    setInputValue("inputVoucherAllocAccount", invoiceData.voucher.allocAccount);
+    setInputValue("inputVoucherAllocAmount", invoiceData.voucher.allocAmount);
+    setInputValue("inputVoucherPayeeBank", invoiceData.voucher.payeeBank);
+    setInputValue("inputVoucherPayeeBranch", invoiceData.voucher.payeeBranch);
+    setInputValue("inputVoucherPayeeAccNo", invoiceData.voucher.payeeAccountNo);
+    setInputValue("inputVoucherTxBank", invoiceData.voucher.txBank);
+    setInputValue("inputVoucherTxBranch", invoiceData.voucher.txBranch);
+    setInputValue("inputVoucherTxAccNo", invoiceData.voucher.txAccountNo);
+    setInputValue("inputVoucherTxRef", invoiceData.voucher.txRefChequeNo);
+    setInputValue("inputVoucherAtfDate", invoiceData.voucher.atfDate);
+    setInputValue("inputVoucherAtfNo", invoiceData.voucher.atfVoucherNo);
+    setInputValue("inputVoucherAtfAmount", invoiceData.voucher.atfAmount);
+    setInputValue("inputVoucherIncurredBy", invoiceData.voucher.incurredBy);
+    setInputValue("inputVoucherRecommendedBy", invoiceData.voucher.recommendedBy);
+    setInputValue("inputVoucherAuthorizedBy", invoiceData.voucher.authorizedBy);
+    setInputValue("inputVoucherReceivedBy", invoiceData.voucher.receivedBy);
+
     // Render Banks Editor
     renderBanksEditor();
 
@@ -1053,6 +1217,10 @@
     if (headChk) headChk.checked = invoiceData.settings.showHeaderBrand;
     const footChk = document.getElementById("chkShowFooterBrand");
     if (footChk) footChk.checked = invoiceData.settings.showFooterBrand;
+    const vStubChk = document.getElementById("chkVoucherStub");
+    if (vStubChk) vStubChk.checked = invoiceData.settings.showVoucherStub !== false;
+    const vBgChk = document.getElementById("chkVoucherBg");
+    if (vBgChk) vBgChk.checked = invoiceData.settings.showVoucherBackground !== false;
 
     // Render Items Editor
     renderItemsEditor();
@@ -1064,6 +1232,56 @@
   function setInputValue(id, val) {
     const el = document.getElementById(id);
     if (el) el.value = val !== undefined ? val : "";
+  }
+
+  function configureVoucherEditorVisibility(docType, voucherCfg) {
+    const isPetty = (docType === "PETTY CASH VOUCHER");
+    const isAdvance = (docType === "ADVANCE PAYMENT VOUCHER");
+    const isPayment = (docType === "PAYMENT VOUCHER");
+
+    const setDisplay = (id, show, mode) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = show ? (mode || "flex") : "none";
+    };
+
+    const cardTitle = document.getElementById("voucherCardTitle");
+    if (cardTitle && voucherCfg) {
+      cardTitle.textContent = `${voucherCfg.mainTitle} Details`;
+    }
+
+    setDisplay("voucherDeptGroup", isPetty || isAdvance, "flex");
+    setDisplay("voucherPaymentModeGroup", isPayment, "flex");
+    setDisplay("voucherSupportingGroup", isPetty || isPayment, "flex");
+    setDisplay("voucherRecoverableFinanceRow", true, "flex");
+    setDisplay("voucherRecoverableGroup", isPetty || isPayment, "flex");
+    setDisplay("voucherFinanceGroup", isPetty || isAdvance, "flex");
+    setDisplay("voucherPvAllocBankGroup", isPayment, "flex");
+    setDisplay("voucherAtfSettleGroup", isPetty, "flex");
+    setDisplay("voucherIncurredGroup", isPetty || isAdvance, "flex");
+
+    const lblPayee = document.getElementById("lblVoucherPayee");
+    if (lblPayee) {
+      if (isPetty) lblPayee.textContent = "Payable To :";
+      else if (isAdvance) lblPayee.textContent = "Cashier - Please Pay :";
+      else lblPayee.textContent = "Payee's Name (Block Letters) :";
+    }
+
+    const lblDetails = document.getElementById("lblVoucherDetails");
+    if (lblDetails) {
+      if (isPetty) lblDetails.textContent = "Details of Expenditure Incurred :";
+      else if (isAdvance) lblDetails.textContent = "Details of Expenditure to be Incurred :";
+      else lblDetails.textContent = "Nature of / Reason for Payment :";
+    }
+
+    const lblFirstSig = document.getElementById("lblVoucherFirstSig");
+    if (lblFirstSig) {
+      lblFirstSig.textContent = isAdvance ? "Cash Requested By :" : "Expenditure Incurred By :";
+    }
+
+    const lblLastSig = document.getElementById("lblVoucherLastSig");
+    if (lblLastSig) {
+      lblLastSig.textContent = isPayment ? "Cheque Signed / Transfer Done By :" : "Cash Received By :";
+    }
   }
 
   // Render Dynamic Editor Fields for Logistics / Warehouse / Request Doc Types
@@ -1128,7 +1346,8 @@
     const isDeliveryNote = (docType === "DELIVERY NOTE");
     const isPurchaseOrder = (docType === "PURCHASE ORDER");
     const isPurchaseReturn = (docType === "PURCHASE RETURN");
-    const isIou = (docType === "I OWE YOU / DEBT NOTE");
+    const isIou = (docType === "IOU / DEBT NOTE" || docType === "I OWE YOU / DEBT NOTE");
+    const isVoucher = Boolean(getVoucherConfig(docType));
     const logCfg = getLogisticsConfig(docType);
     const pricedCfg = getPricedConfig(docType);
 
@@ -1138,8 +1357,41 @@
       const div = document.createElement("div");
       div.className = "item-card";
 
-      if (isDeliveryNote) {
-        // DELIVERY NOTE Item Layout: NO, ITEM, MODEL, QTY, SERIAL NUMBERS
+      if (isVoucher) {
+        // VOUCHER Expense Particulars Layout
+        div.innerHTML = `
+          <div class="item-card-header">
+            <span class="item-badge">#${index + 1}</span>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="window.EximiusApp.duplicateItem(${index})" title="Duplicate">Clone</button>
+              <button type="button" class="item-btn-remove" onclick="window.EximiusApp.removeItem(${index})" title="Delete item">Delete</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Particular / Expense Item :</label>
+            <input type="text" value="${escapeHtml(item.item || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'item', this.value)" placeholder="e.g. Site transport / Hardware items" />
+          </div>
+          <div class="form-group">
+            <label>Details / Note (Optional) :</label>
+            <input type="text" value="${escapeHtml(item.desc || '')}" oninput="window.EximiusApp.updateItemProp(${index}, 'desc', this.value)" placeholder="Additional line description..." />
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="flex: 1;">
+              <label>Qty :</label>
+              <input type="number" min="0" step="0.01" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
+            </div>
+            <div class="form-group" style="flex: 1.8;">
+              <label>Amount / Rate (LKR) :</label>
+              <input type="number" step="0.01" value="${item.rate > 0 ? item.rate : ''}" oninput="window.EximiusApp.updateItemProp(${index}, 'rate', this.value)" placeholder="0.00" />
+            </div>
+            <div class="form-group" style="flex: 1.8;">
+              <label>Line Total (LKR) :</label>
+              <input type="text" readonly class="item-row-total" value="${formatMoney(itemRowAmount)}" style="background: #f1f5f9; color: #003b71; font-weight: 700; text-align: right;" />
+            </div>
+          </div>
+        `;
+      } else if (isDeliveryNote) {
+        // DELIVERY NOTE Item Layout: NO, ITEM, MODEL, QTY, UNIT, SERIAL NUMBERS
         div.innerHTML = `
           <div class="item-card-header">
             <span class="item-badge">#${index + 1}</span>
@@ -1159,9 +1411,13 @@
             </div>
           </div>
           <div class="form-row">
-            <div class="form-group" style="flex: 1;">
+            <div class="form-group" style="flex: 0.9;">
               <label>Qty :</label>
               <input type="number" min="1" step="1" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
+            </div>
+            <div class="form-group" style="flex: 0.9;">
+              <label>Unit :</label>
+              <input type="text" value="${escapeHtml(item.unit || 'Nos')}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="Nos, Set" />
             </div>
             <div class="form-group" style="flex: 2.2;">
               <label>Serial Numbers :</label>
@@ -1170,7 +1426,7 @@
           </div>
         `;
       } else if (logCfg) {
-        // LOGISTICS / WAREHOUSE / REQUEST Item Layout: NO, ITEM, MODEL/SPEC, UNIT, QTY, SERIAL/REMARKS
+        // LOGISTICS / WAREHOUSE / REQUEST Item Layout: NO, ITEM, MODEL/SPEC, QTY, UNIT, SERIAL/REMARKS
         const lastProp = logCfg.lastColProp || "serialNo";
         div.innerHTML = `
           <div class="item-card-header">
@@ -1192,12 +1448,12 @@
           </div>
           <div class="form-row">
             <div class="form-group" style="flex: 0.9;">
-              <label>Unit :</label>
-              <input type="text" value="${escapeHtml(item.unit || 'Nos')}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="Nos, Set, m" />
-            </div>
-            <div class="form-group" style="flex: 0.9;">
               <label>Qty :</label>
               <input type="number" min="0" step="1" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
+            </div>
+            <div class="form-group" style="flex: 0.9;">
+              <label>Unit :</label>
+              <input type="text" value="${escapeHtml(item.unit || 'Nos')}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="Nos, Set, m" />
             </div>
             <div class="form-group" style="flex: 2.2;">
               <label>${escapeHtml(logCfg.lastColEditorLabel)}</label>
@@ -1206,7 +1462,7 @@
           </div>
         `;
       } else if (isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) {
-        // PURCHASE ORDER / PURCHASE RETURN / BOQ / IOU Item Layout
+        // PURCHASE ORDER / PURCHASE RETURN / IOU Item Layout: Qty then Unit
         const itemLabel = isIou ? "Particular" : (pricedCfg ? pricedCfg.itemLabel : "Item");
         const specLabel = isIou
           ? "Description / Purpose"
@@ -1240,16 +1496,16 @@
           ${serialHtml}
           <div class="form-row">
             <div class="form-group" style="flex: 1.2;">
+              <label>Qty</label>
+              <input type="number" min="0" step="0.01" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
+            </div>
+            <div class="form-group" style="flex: 1.2;">
               <label>Unit</label>
               <input type="text" value="${escapeHtml(item.unit || 'NOS')}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="NOS, Set, kW" />
             </div>
             <div class="form-group" style="flex: 2;">
               <label>${escapeHtml(rateLabel)}</label>
               <input type="number" step="0.01" value="${item.rate > 0 ? item.rate : ''}" oninput="window.EximiusApp.updateItemProp(${index}, 'rate', this.value)" placeholder="0.00" />
-            </div>
-            <div class="form-group" style="flex: 1.2;">
-              <label>Qty</label>
-              <input type="number" min="0" step="0.01" value="${item.qty !== undefined ? item.qty : 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
             </div>
             <div class="form-group" style="flex: 2;">
               <label>${escapeHtml(totalLabel)}</label>
@@ -1258,7 +1514,7 @@
           </div>
         `;
       } else {
-        // INVOICES Item Layout: NO, DESCRIPTION, UNIT, RATE, QTY, AMOUNT
+        // INVOICES Item Layout: NO, DESCRIPTION, RATE, QTY, UNIT, AMOUNT
         div.innerHTML = `
           <div class="item-card-header">
             <span class="item-badge">#${index + 1}</span>
@@ -1272,10 +1528,6 @@
             <textarea rows="2" oninput="window.EximiusApp.updateItemProp(${index}, 'desc', this.value)" placeholder="Enter product or service description...">${escapeHtml(item.desc || '')}</textarea>
           </div>
           <div class="form-row">
-            <div class="form-group" style="flex: 1.2;">
-              <label>Unit</label>
-              <input type="text" value="${item.unit || 'Nos'}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="Nos, Set, kW" />
-            </div>
             <div class="form-group" style="flex: 2;">
               <label>Unit Rate</label>
               <input type="number" step="0.01" value="${item.rate > 0 ? item.rate : ''}" oninput="window.EximiusApp.updateItemProp(${index}, 'rate', this.value)" placeholder="0.00" />
@@ -1283,6 +1535,10 @@
             <div class="form-group" style="flex: 1.2;">
               <label>Qty</label>
               <input type="number" min="1" step="1" value="${item.qty || 1}" oninput="window.EximiusApp.updateItemProp(${index}, 'qty', this.value)" />
+            </div>
+            <div class="form-group" style="flex: 1.2;">
+              <label>Unit</label>
+              <input type="text" value="${item.unit || 'Nos'}" oninput="window.EximiusApp.updateItemProp(${index}, 'unit', this.value)" placeholder="Nos, Set, kW" />
             </div>
             <div class="form-group" style="flex: 2;">
               <label>Line Total</label>
@@ -1425,6 +1681,7 @@
     bindInput("inputCustName", invoiceData.customer, "name");
     bindInput("inputCustVat", invoiceData.customer, "vatNo");
     bindInput("inputCustAddress", invoiceData.customer, "address");
+    bindInput("inputCustRequestedBy", invoiceData.customer, "requestedBy");
     bindInput("inputCustPhone", invoiceData.customer, "phoneNo");
     bindInput("inputCustEmail", invoiceData.customer, "email");
 
@@ -1457,10 +1714,11 @@
     bindInput("inputPrReason", invoiceData.pr, "reason");
     bindInput("inputPrAction", invoiceData.pr, "action");
     bindInput("inputPrRemarks", invoiceData.pr, "remarks");
-    bindInput("inputPrContact", invoiceData.pr, "contact");
-    bindInput("inputPrAddress", invoiceData.pr, "address");
+    bindInput("inputPrReturnBy", invoiceData.pr, "returnBy");
     bindInput("inputPrReturnDate", invoiceData.pr, "returnDate");
     bindInput("inputPrVehicle", invoiceData.pr, "vehicle");
+    bindInput("inputPrDriverName", invoiceData.pr, "driverName");
+    bindInput("inputPrDriverNic", invoiceData.pr, "driverNic");
     bindInput("inputPrNote", invoiceData.pr, "note");
 
     // IOU / Debt Note Details
@@ -1480,6 +1738,66 @@
     bindInput("inputIouWitnessName", invoiceData.iou, "witnessName");
     bindInput("inputIouSettlementDate", invoiceData.iou, "settlementDate");
     bindInput("inputIouStatus", invoiceData.iou, "status");
+
+    // Voucher Details
+    invoiceData.voucher = Object.assign({}, defaultInvoiceData.voucher, invoiceData.voucher || {});
+    bindInput("inputVoucherDept", invoiceData.voucher, "department");
+    bindInput("inputVoucherPayee", invoiceData.voucher, "payeeName");
+    bindInput("inputVoucherPaymentMode", invoiceData.voucher, "paymentMode");
+    bindInput("inputVoucherNatureSummary", invoiceData.voucher, "natureSummary");
+    bindInput("inputVoucherDetails", invoiceData.voucher, "details");
+    const vAmtEl = document.getElementById("inputVoucherAmount");
+    if (vAmtEl) {
+      const vAmtHandler = (e) => {
+        invoiceData.voucher.amount = parseFloat(e.target.value) || 0;
+        saveData();
+        updateCalculationsAndPreview();
+      };
+      vAmtEl.oninput = vAmtHandler;
+      vAmtEl.onchange = vAmtHandler;
+    }
+    bindInput("inputVoucherAmountWords", invoiceData.voucher, "amountWords");
+    bindInput("inputVoucherSupportingStatus", invoiceData.voucher, "supportingStatus");
+    bindInput("inputVoucherRecoverable", invoiceData.voucher, "recoverableFrom");
+    bindInput("inputVoucherFinanceNote", invoiceData.voucher, "financeNote");
+    bindInput("inputVoucherAllocLedger", invoiceData.voucher, "allocLedger");
+    bindInput("inputVoucherAllocAccount", invoiceData.voucher, "allocAccount");
+    bindInput("inputVoucherAllocAmount", invoiceData.voucher, "allocAmount");
+    bindInput("inputVoucherPayeeBank", invoiceData.voucher, "payeeBank");
+    bindInput("inputVoucherPayeeBranch", invoiceData.voucher, "payeeBranch");
+    bindInput("inputVoucherPayeeAccNo", invoiceData.voucher, "payeeAccountNo");
+    bindInput("inputVoucherTxBank", invoiceData.voucher, "txBank");
+    bindInput("inputVoucherTxBranch", invoiceData.voucher, "txBranch");
+    bindInput("inputVoucherTxAccNo", invoiceData.voucher, "txAccountNo");
+    bindInput("inputVoucherTxRef", invoiceData.voucher, "txRefChequeNo");
+    bindInput("inputVoucherAtfDate", invoiceData.voucher, "atfDate");
+    bindInput("inputVoucherAtfNo", invoiceData.voucher, "atfVoucherNo");
+    bindInput("inputVoucherAtfAmount", invoiceData.voucher, "atfAmount");
+    bindInput("inputVoucherIncurredBy", invoiceData.voucher, "incurredBy");
+    bindInput("inputVoucherRecommendedBy", invoiceData.voucher, "recommendedBy");
+    bindInput("inputVoucherAuthorizedBy", invoiceData.voucher, "authorizedBy");
+    bindInput("inputVoucherReceivedBy", invoiceData.voucher, "receivedBy");
+
+    // Voucher Layout & Background Controls
+    const chkVStub = document.getElementById("chkVoucherStub");
+    if (chkVStub) {
+      chkVStub.onchange = (e) => {
+        if (!invoiceData.settings) invoiceData.settings = {};
+        invoiceData.settings.showVoucherStub = e.target.checked;
+        saveData();
+        updateCalculationsAndPreview();
+      };
+    }
+    const chkVBg = document.getElementById("chkVoucherBg");
+    if (chkVBg) {
+      chkVBg.onchange = (e) => {
+        if (!invoiceData.settings) invoiceData.settings = {};
+        invoiceData.settings.showVoucherBackground = e.target.checked;
+        invoiceData.settings.voucherBgImagePath = "assets/BK.jpg";
+        saveData();
+        updateCalculationsAndPreview();
+      };
+    }
 
     // Financials
     const nbtChk = document.getElementById("chkEnableNbt");
@@ -1587,7 +1905,8 @@
     });
 
     const isPurchaseOrder = (invoiceData.docType === "PURCHASE ORDER");
-    const isIou = (invoiceData.docType === "I OWE YOU / DEBT NOTE");
+    const isIou = (invoiceData.docType === "IOU / DEBT NOTE" || invoiceData.docType === "I OWE YOU / DEBT NOTE");
+    const isVoucher = Boolean(getVoucherConfig(invoiceData.docType));
     const pricedCfg = getPricedConfig(invoiceData.docType);
     const nbtAmount = (isPurchaseOrder && invoiceData.financials.nbtEnabled)
       ? subtotal * ((Number(invoiceData.financials.nbtRate) || 0) / 100)
@@ -1596,7 +1915,7 @@
     const vatBase = isPurchaseOrder ? subtotalAfterNbt : subtotal;
 
     let vatAmount = 0;
-    const vatApplicable = !isIou && (!pricedCfg || pricedCfg.hasVat);
+    const vatApplicable = !isIou && !isVoucher && (!pricedCfg || pricedCfg.hasVat);
     if (vatApplicable && invoiceData.financials.vatEnabled) {
       vatAmount = vatBase * ((Number(invoiceData.financials.vatRate) || 0) / 100);
     }
@@ -1604,6 +1923,9 @@
     const grandTotal = vatBase + vatAmount;
     const paid = Number(invoiceData.financials.paid) || 0;
     const balance = grandTotal - paid;
+
+    const voucherManualAmt = Number((invoiceData.voucher && invoiceData.voucher.amount) || 0);
+    const effectiveVoucherAmount = voucherManualAmt;
 
     // Update Summary in Form Editor
     setText("summarySubtotal", formatMoney(subtotal));
@@ -1622,7 +1944,8 @@
       grandTotal,
       paid,
       balance,
-      totalQty
+      totalQty,
+      effectiveVoucherAmount
     });
   }
 
@@ -1637,7 +1960,10 @@
     const isDeliveryNote = (docType === "DELIVERY NOTE");
     const isPurchaseOrder = (docType === "PURCHASE ORDER");
     const isPurchaseReturn = (docType === "PURCHASE RETURN");
-    const isIou = (docType === "I OWE YOU / DEBT NOTE");
+    const isIou = (docType === "IOU / DEBT NOTE" || docType === "I OWE YOU / DEBT NOTE");
+    const isMrf = (docType === "MATERIAL REQUEST FORM");
+    const voucherCfg = getVoucherConfig(docType);
+    const isVoucher = Boolean(voucherCfg);
     const logCfg = getLogisticsConfig(docType);
     const pricedCfg = getPricedConfig(docType);
     const customCfg = logCfg || pricedCfg;
@@ -1656,10 +1982,11 @@
         : 0;
       const subtotalAfterNbt = subtotal + nbtAmount;
       const vatBase = isPurchaseOrder ? subtotalAfterNbt : subtotal;
-      const vatApplicable = !isIou && (!pricedCfg || pricedCfg.hasVat);
+      const vatApplicable = !isIou && !isVoucher && (!pricedCfg || pricedCfg.hasVat);
       const vat = (vatApplicable && invoiceData.financials.vatEnabled) ? vatBase * ((invoiceData.financials.vatRate || 0) / 100) : 0;
       const grandTotal = vatBase + vat;
       const paid = Number(invoiceData.financials.paid) || 0;
+      const voucherManualAmt = Number((invoiceData.voucher && invoiceData.voucher.amount) || 0);
       calcData = {
         subtotal,
         nbtAmount,
@@ -1668,22 +1995,53 @@
         grandTotal,
         paid,
         balance: grandTotal - paid,
-        totalQty
+        totalQty,
+        effectiveVoucherAmount: voucherManualAmt
       };
     }
 
     // Background Image Handling
     const sheet = document.getElementById("invoiceDocument");
+    document.body.classList.toggle("voucher-print-mode", isVoucher);
     if (sheet) {
       sheet.classList.toggle("iou-sheet-mode", isIou);
+      sheet.classList.toggle("voucher-sheet-mode", isVoucher);
     }
     const bgImg = document.getElementById("prevBgImg");
-    if (invoiceData.settings && invoiceData.settings.showBackground === false) {
-      if (sheet) sheet.style.backgroundImage = 'none';
+    if (isVoucher) {
+      // Vouchers use assets/BK.jpg directly (Half-A4: 210mm x 148mm) when enabled
+      const vBgEnabled = !(invoiceData.settings && invoiceData.settings.showVoucherBackground === false);
+      if (sheet) {
+        sheet.classList.toggle("no-voucher-bg", !vBgEnabled);
+        if (vBgEnabled) {
+          sheet.style.backgroundImage = "url('assets/BK.jpg')";
+          sheet.style.backgroundSize = "210mm 148mm";
+          sheet.style.backgroundPosition = "center top";
+          sheet.style.backgroundRepeat = "no-repeat";
+        } else {
+          sheet.style.backgroundImage = "none";
+        }
+      }
+      if (bgImg) {
+        if (vBgEnabled) {
+          bgImg.style.display = "block";
+          if (!bgImg.getAttribute("src") || !bgImg.getAttribute("src").endsWith("assets/BK.jpg")) {
+            bgImg.src = "assets/BK.jpg";
+          }
+        } else {
+          bgImg.style.display = "none";
+        }
+      }
+    } else if (invoiceData.settings && invoiceData.settings.showBackground === false) {
+      if (sheet) {
+        sheet.classList.remove("no-voucher-bg");
+        sheet.style.backgroundImage = 'none';
+      }
       if (bgImg) bgImg.style.display = 'none';
     } else {
       const bgUrl = (invoiceData.settings && invoiceData.settings.bgImagePath) ? invoiceData.settings.bgImagePath : 'assets/background.jpg';
       if (sheet) {
+        sheet.classList.remove("no-voucher-bg");
         sheet.style.backgroundImage = `url('${bgUrl}')`;
         sheet.style.backgroundSize = "210mm 297mm";
         sheet.style.backgroundPosition = "center top";
@@ -1691,9 +2049,57 @@
       }
       if (bgImg) {
         bgImg.style.display = 'block';
-        if (!bgImg.src.endsWith(bgUrl)) {
+        if (bgImg.getAttribute("src") !== bgUrl) {
           bgImg.src = bgUrl;
         }
+      }
+    }
+
+    // Standard Invoice vs Voucher Preview Toggle
+    const invoiceHeaderEl = document.querySelector(".invoice-header");
+    const itemsTableContainerEl = document.querySelector(".items-table-container");
+    const totalsSectionContainerEl = document.querySelector(".totals-section-container");
+    const voucherPreviewSection = document.getElementById("voucherPreviewSection");
+
+    if (isVoucher) {
+      if (invoiceHeaderEl) invoiceHeaderEl.style.display = "none";
+      if (itemsTableContainerEl) itemsTableContainerEl.style.display = "none";
+      if (totalsSectionContainerEl) totalsSectionContainerEl.style.display = "none";
+      const custSec = document.getElementById("customerSectionPreview");
+      const iouTop = document.getElementById("iouTopSection");
+      const paySec = document.getElementById("paymentSectionContainer");
+      const termSec = document.getElementById("termsSectionContainer");
+      const delivSec = document.getElementById("deliveryDetailsSectionContainer");
+      const poSec = document.getElementById("poDetailsSectionContainer");
+      const prSec = document.getElementById("prDetailsSectionContainer");
+      const logSec = document.getElementById("logisticsDetailsSectionContainer");
+      const iouBot = document.getElementById("iouBottomSection");
+      if (custSec) custSec.style.display = "none";
+      if (iouTop) iouTop.style.display = "none";
+      if (paySec) paySec.style.display = "none";
+      if (termSec) termSec.style.display = "none";
+      if (delivSec) delivSec.style.display = "none";
+      if (poSec) poSec.style.display = "none";
+      if (prSec) prSec.style.display = "none";
+      if (logSec) logSec.style.display = "none";
+      if (iouBot) iouBot.style.display = "none";
+
+      if (voucherPreviewSection) {
+        voucherPreviewSection.style.display = "block";
+        voucherPreviewSection.innerHTML = renderVoucherPreviewHtml(
+          docType,
+          voucherCfg,
+          calcData.effectiveVoucherAmount !== undefined ? calcData.effectiveVoucherAmount : calcData.subtotal
+        );
+      }
+      return;
+    } else {
+      if (invoiceHeaderEl) invoiceHeaderEl.style.display = "flex";
+      if (itemsTableContainerEl) itemsTableContainerEl.style.display = "block";
+      if (totalsSectionContainerEl) totalsSectionContainerEl.style.display = "flex";
+      if (voucherPreviewSection) {
+        voucherPreviewSection.style.display = "none";
+        voucherPreviewSection.innerHTML = "";
       }
     }
 
@@ -1741,11 +2147,20 @@
       setText("prevIouAmountWords", words);
     }
 
+    setText("prevCustNameLabel", isMrf ? "Department" : "Name");
     setText("prevCustName", invoiceData.customer.name || "");
     setText("prevCustVat", invoiceData.customer.vatNo || "");
     setText("prevCustAddress", invoiceData.customer.address || "");
+    setText("prevCustRequestedBy", invoiceData.customer.requestedBy || "");
     setText("prevCustPhone", invoiceData.customer.phoneNo || "");
     setText("prevCustEmail", invoiceData.customer.email || "");
+
+    const custVatPreviewRow = document.getElementById("custVatPreviewRow");
+    const custAddressPreviewRow = document.getElementById("custAddressPreviewRow");
+    const custRequestedByPreviewRow = document.getElementById("custRequestedByPreviewRow");
+    if (custVatPreviewRow) custVatPreviewRow.style.display = isMrf ? "none" : "table-row";
+    if (custAddressPreviewRow) custAddressPreviewRow.style.display = isMrf ? "none" : "table-row";
+    if (custRequestedByPreviewRow) custRequestedByPreviewRow.style.display = isMrf ? "table-row" : "none";
 
     // Render Table Header & Table Body Dynamically
     const poIntroLine = document.getElementById("poIntroLine");
@@ -1774,38 +2189,41 @@
 
     if (thead && tbody) {
       if (isDeliveryNote) {
-        // DELIVERY NOTE: NO, ITEM, MODEL, QTY, SERIAL NUMBERS
+        // DELIVERY NOTE: NO, ITEM, MODEL, QTY, UNIT, SERIAL NUMBERS
         thead.innerHTML = `
           <tr>
             <th class="col-dn-no">NO</th>
             <th class="col-dn-item">ITEM</th>
             <th class="col-dn-model">MODEL</th>
             <th class="col-dn-qty">QTY</th>
+            <th class="col-dn-unit">UNIT</th>
             <th class="col-dn-serial">SERIAL NUMBERS</th>
           </tr>
         `;
         tbody.innerHTML = "";
         invoiceData.items.forEach((item, idx) => {
+          const hasContent = (item.item && item.item.trim().length > 0) || (item.model && item.model.trim().length > 0);
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td class="col-dn-no">${String(idx + 1).padStart(2, '0')}</td>
             <td class="col-dn-item">${escapeHtml(item.item || '')}</td>
             <td class="col-dn-model">${escapeHtml(item.model || '')}</td>
             <td class="col-dn-qty">${item.qty !== undefined ? item.qty : 1}</td>
+            <td class="col-dn-unit">${hasContent ? escapeHtml(item.unit || 'Nos') : ''}</td>
             <td class="col-dn-serial">${escapeHtml(item.serialNo || '')}</td>
           `;
           tbody.appendChild(tr);
         });
       } else if (logCfg) {
-        // LOGISTICS / WAREHOUSE / REQUEST TABLE: NO, ITEM, MODEL / SPECIFICATION, UNIT, QTY, SERIAL NUMBERS / REMARKS
+        // LOGISTICS / WAREHOUSE / REQUEST TABLE: NO, ITEM, MODEL / SPECIFICATION, QTY, UNIT, SERIAL NUMBERS / REMARKS
         const lastProp = logCfg.lastColProp || "serialNo";
         thead.innerHTML = `
           <tr>
             <th class="col-lg-no">NO</th>
             <th class="col-lg-item">ITEM</th>
             <th class="col-lg-model">MODEL / SPECIFICATION</th>
-            <th class="col-lg-unit">UNIT</th>
             <th class="col-lg-qty">QTY</th>
+            <th class="col-lg-unit">UNIT</th>
             <th class="col-lg-serial">${escapeHtml(logCfg.lastColHeader)}</th>
           </tr>
         `;
@@ -1817,14 +2235,14 @@
             <td class="col-lg-no">${String(idx + 1).padStart(2, '0')}</td>
             <td class="col-lg-item">${escapeHtml(item.item || '')}</td>
             <td class="col-lg-model">${escapeHtml(item.model || '')}</td>
-            <td class="col-lg-unit">${hasContent ? escapeHtml(item.unit || 'Nos') : ''}</td>
             <td class="col-lg-qty">${item.qty !== undefined ? item.qty : 1}</td>
+            <td class="col-lg-unit">${hasContent ? escapeHtml(item.unit || 'Nos') : ''}</td>
             <td class="col-lg-serial">${escapeHtml(item[lastProp] || '')}</td>
           `;
           tbody.appendChild(tr);
         });
       } else if (isPurchaseOrder || isPurchaseReturn || pricedCfg || isIou) {
-        // PURCHASE ORDER / PURCHASE RETURN / BOQ / IOU: Ref, Item, Spec, Unit, Qty, Unit Price(Rs.), Total Price (Rs.)
+        // PURCHASE ORDER / PURCHASE RETURN / IOU: Ref, Item, Spec, Qty, Unit, Unit Price(Rs.), Total Price (Rs.)
         const itemHeader = isIou ? "Particular" : (pricedCfg ? pricedCfg.colItemHeader : "Item");
         const specHeader = isIou
           ? "Description / Purpose"
@@ -1838,8 +2256,8 @@
             <th class="col-po-ref">Ref</th>
             <th class="col-po-item">${escapeHtml(itemHeader)}</th>
             <th class="col-po-spec">${escapeHtml(specHeader)}</th>
-            <th class="col-po-unit">Unit</th>
             <th class="col-po-qty">Qty</th>
+            <th class="col-po-unit">Unit</th>
             <th class="col-po-rate">${escapeHtml(rateHeader)}</th>
             <th class="col-po-total">${escapeHtml(totalHeader)}</th>
           </tr>
@@ -1858,22 +2276,22 @@
             <td class="col-po-ref">${idx + 1}</td>
             <td class="col-po-item">${escapeHtml(item.item || '')}</td>
             <td class="col-po-spec">${escapeHtml(item.desc || '')}${serialLine}</td>
-            <td class="col-po-unit">${(hasContent || hasRate) ? escapeHtml(item.unit || 'NOS') : ''}</td>
             <td class="col-po-qty">${(hasContent || hasRate) ? (Number(item.qty) || 0).toFixed(2) : ''}</td>
+            <td class="col-po-unit">${(hasContent || hasRate) ? escapeHtml(item.unit || 'NOS') : ''}</td>
             <td class="col-po-rate">${hasRate ? formatMoney(item.rate) : ''}</td>
             <td class="col-po-total">${lineTotal > 0 ? formatMoney(lineTotal) : ''}</td>
           `;
           tbody.appendChild(tr);
         });
       } else {
-        // INVOICES (PROFORMA INVOICE, QUOTATION, TAX INVOICE)
+        // INVOICES (PROFORMA INVOICE, QUOTATION, TAX INVOICE): NO, DESCRIPTION, RATE, QTY, UNIT, AMOUNT
         thead.innerHTML = `
           <tr>
             <th class="col-no">NO</th>
             <th class="col-desc">DESCRIPTION</th>
-            <th class="col-unit">UNIT</th>
             <th class="col-rate">RATE</th>
             <th class="col-qty">QTY</th>
+            <th class="col-unit">UNIT</th>
             <th class="col-amount">AMOUNT</th>
           </tr>
         `;
@@ -1887,9 +2305,9 @@
           tr.innerHTML = `
             <td class="col-no">${String(idx + 1).padStart(2, '0')}</td>
             <td class="col-desc">${escapeHtml(item.desc || '')}</td>
-            <td class="col-unit">${(hasDesc || hasRate) ? escapeHtml(item.unit || '') : ''}</td>
             <td class="col-rate">${hasRate ? formatMoney(item.rate) : ''}</td>
             <td class="col-qty">${(hasDesc || hasRate) ? item.qty : ''}</td>
+            <td class="col-unit">${(hasDesc || hasRate) ? escapeHtml(item.unit || '') : ''}</td>
             <td class="col-amount">${lineTotal > 0 ? formatMoney(lineTotal) : ''}</td>
           `;
           tbody.appendChild(tr);
@@ -1962,9 +2380,7 @@
         setText("prevPrTotalLabel", pricedCfg.totalLabel);
         setText("prevPrGrandTotal", formatMoney(pricedCfg.hasPaidBalance ? calcData.balance : calcData.grandTotal));
       } else {
-        const pr = invoiceData.pr || {};
-        const origRefText = (pr.origRef && pr.origRef.trim()) ? `Ref Original PO / Inv - ${pr.origRef.trim()}` : "";
-        setText("prevPrOrigRefInline", origRefText);
+        setText("prevPrOrigRefInline", "");
         setText("prevPrSubTotalLabel", "Sub Total");
         setText("prevPrSubTotal", formatMoney(calcData.subtotal));
         if (prVatRow) prVatRow.style.display = "table-row";
@@ -2133,6 +2549,12 @@
         noteBlock.style.display = (noteVal && noteVal.trim().length > 0) ? "block" : "none";
       }
       setText("prevLogisticsNote", noteVal || "");
+
+      const logSigBlock = document.getElementById("prevLogisticsSignatureBlock");
+      if (logSigBlock) {
+        logSigBlock.style.display = customCfg.hasSignature ? "flex" : "none";
+      }
+      setText("prevLogisticsSignatureLabel", customCfg.signatureLabel || "Signature");
     } else if (isPurchaseOrder) {
       if (termsSection) termsSection.style.display = "none";
       if (deliverySection) deliverySection.style.display = "none";
@@ -2164,10 +2586,11 @@
       setText("prevPrReason", pr.reason || "");
       setText("prevPrAction", pr.action || "");
       setText("prevPrRemarks", pr.remarks || "");
-      setText("prevPrContact", pr.contact || "");
-      setText("prevPrAddress", pr.address || "");
+      setText("prevPrReturnBy", pr.returnBy || "");
       setText("prevPrReturnDate", pr.returnDate || "");
       setText("prevPrVehicle", pr.vehicle || "");
+      setText("prevPrDriverName", pr.driverName || "");
+      setText("prevPrDriverNic", pr.driverNic || "");
       setText("prevPrNote", pr.note || "");
     } else {
       if (termsSection) termsSection.style.display = "block";
@@ -2191,6 +2614,409 @@
       el.setAttribute('data-curr-src', src);
       el.src = src;
     }
+  }
+
+  function renderVoucherPreviewHtml(docType, voucherCfg, effectiveAmount) {
+    const v = Object.assign({}, defaultInvoiceData.voucher, invoiceData.voucher || {});
+    const dateText = formatDate(invoiceData.meta && invoiceData.meta.date);
+    const refNoText = (invoiceData.meta && invoiceData.meta.refNo) ? invoiceData.meta.refNo : "";
+    const showStub = !invoiceData.settings || invoiceData.settings.showVoucherStub !== false;
+    const logoSrc = (invoiceData.branding && invoiceData.branding.mainLogo) ? invoiceData.branding.mainLogo : "assets/logo.svg";
+
+    const isPetty = (docType === "PETTY CASH VOUCHER");
+    const isAdvance = (docType === "ADVANCE PAYMENT VOUCHER");
+    const isPayment = (docType === "PAYMENT VOUCHER");
+
+    const amtNum = Number(effectiveAmount) || 0;
+    const amtFormatted = amtNum > 0 ? formatMoney(amtNum) : "";
+    const autoWords = amtNum > 0 ? numberToLkrWords(amtNum) : "";
+    const wordsText = (v.amountWords && v.amountWords.trim()) ? v.amountWords.trim() : autoWords;
+
+    const natureStubText = (v.natureSummary && v.natureSummary.trim())
+      ? v.natureSummary.trim()
+      : (v.details ? v.details.trim() : "");
+
+    const detailsBlockHtml = `<div class="v-lined-area${isPayment ? ' v-lined-area-sm' : ''}">${v.details && v.details.trim() ? escapeHtml(v.details.trim()) : ""}</div>`;
+
+    const supportingHtml = (() => {
+      const opts = ["To Be Retained", "To Be Returned", "Not Available"];
+      const sel = v.supportingStatus || "";
+      const renderedOpts = opts.map(opt => {
+        if (!sel) return escapeHtml(opt);
+        return opt === sel
+          ? `<span class="v-opt-active">${escapeHtml(opt)}</span>`
+          : `<span class="v-opt-muted">${escapeHtml(opt)}</span>`;
+      }).join(" / ");
+      return `As Per Supporting Voucher(s) - ${renderedOpts}`;
+    })();
+
+    // Left Counterfoil Stub
+    const stubHtml = showStub ? `
+      <aside class="voucher-stub">
+        <div>
+          <div class="voucher-stub-header">
+            <div class="voucher-stub-company">EXIMIUS POWER AND ENERGY</div>
+            <div class="voucher-stub-title">${escapeHtml(voucherCfg.stubTitle)}</div>
+          </div>
+          <div class="voucher-stub-fields">
+            <div class="v-stub-inline">
+              <span class="v-stub-lbl">Date :</span>
+              <span class="v-stub-line">${escapeHtml(dateText)}</span>
+            </div>
+            <div class="v-stub-field">
+              <span class="v-stub-lbl">${isPayment ? "Payee's Name :" : "Name :"}</span>
+              <span class="v-stub-line">${escapeHtml(v.payeeName || "")}</span>
+            </div>
+            ${!isPayment ? `
+              <div class="v-stub-field">
+                <span class="v-stub-lbl">Department :</span>
+                <span class="v-stub-line">${escapeHtml(v.department || "")}</span>
+              </div>
+            ` : ""}
+            <div class="v-stub-multiline">
+              <span class="v-stub-lbl">Nature of expenditure :</span>
+              <div class="v-stub-multiline-text">${escapeHtml(natureStubText)}</div>
+            </div>
+            <div class="v-stub-field">
+              <span class="v-stub-lbl">Amount :</span>
+              <div class="v-stub-amount-row">
+                <span class="v-stub-lkr">LKR</span>
+                <span class="v-stub-line">${escapeHtml(amtFormatted)}</span>
+              </div>
+            </div>
+            ${isAdvance ? `
+              <div class="v-stub-field">
+                <span class="v-stub-lbl">Recommended :</span>
+                <span class="v-stub-line">${escapeHtml(v.recommendedBy || "")}</span>
+              </div>
+              <div class="v-stub-field">
+                <span class="v-stub-lbl">Authorized :</span>
+                <span class="v-stub-line">${escapeHtml(v.authorizedBy || "")}</span>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+        <div class="voucher-stub-no">${escapeHtml(refNoText)}</div>
+      </aside>
+    ` : "";
+
+    // Right Main Voucher Header
+    const mainHeaderHtml = `
+      <div class="voucher-header">
+        <div class="voucher-logo-wrap">
+          <img src="${escapeHtml(logoSrc)}"
+            onerror="if(this.src.indexOf('logo.png')===-1){this.src='assets/logo.png';}else if(this.src.indexOf('logo.jpg')===-1){this.src='assets/logo.jpg';}"
+            alt="EXIMIUS POWER AND ENERGY" class="voucher-logo-img">
+        </div>
+        <div class="voucher-title-block">
+          <h1 class="voucher-doc-title">${escapeHtml(voucherCfg.mainTitle)}</h1>
+          <div class="voucher-company-title">EXIMIUS POWER AND ENERGY (PVT) LTD</div>
+        </div>
+      </div>
+      <div class="voucher-meta-bar">
+        <div class="voucher-date-group">
+          <span class="voucher-meta-lbl">Date :</span>
+          <span class="voucher-dotted-val">${escapeHtml(dateText)}</span>
+        </div>
+        <div class="voucher-no-group">
+          <span class="voucher-meta-lbl">No.</span>
+          <span class="voucher-no-val">${escapeHtml(refNoText)}</span>
+        </div>
+      </div>
+    `;
+
+    let mainBodyHtml = "";
+
+    if (isPetty) {
+      mainBodyHtml = `
+        <div class="v-upper-split">
+          <div class="v-upper-left">
+            <div class="v-inline-field">
+              <span class="v-field-lbl">Department :</span>
+              <span class="voucher-dotted-val">${escapeHtml(v.department || "")}</span>
+            </div>
+            <div>
+              <div class="v-field-lbl">Details of expenditure incurred :</div>
+              ${detailsBlockHtml}
+            </div>
+          </div>
+          <div class="v-finance-box">
+            <div class="v-finance-header">Finance Department use only</div>
+            <div class="v-finance-body">${escapeHtml(v.financeNote || "")}</div>
+          </div>
+        </div>
+
+        <div class="v-box">
+          <div class="v-supporting-bar">${supportingHtml}</div>
+          <div class="v-amount-split">
+            <div class="v-amount-words-cell">
+              <div class="v-amount-words-inline">
+                <span class="v-field-lbl">Sri Lankan Rupees</span>
+                <span class="voucher-dotted-val">${escapeHtml(wordsText)}</span>
+              </div>
+              <div class="voucher-dotted-val" style="min-height: 14px;"></div>
+            </div>
+            <div class="v-amount-lkr-cell">
+              <div class="v-lkr-row">
+                <span class="v-lkr-lbl">LKR.</span>
+                <span class="v-lkr-num">${escapeHtml(amtFormatted)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="v-row-cell">
+            <div class="v-inline-field">
+              <span class="v-field-lbl">Payable to</span>
+              <span class="voucher-dotted-val">${escapeHtml(v.payeeName || "")}</span>
+            </div>
+          </div>
+          <div class="v-sig-grid-4">
+            <div class="v-sig-col">
+              <div class="v-sig-title">Expenditure incurred by</div>
+              <div class="v-sig-name">${escapeHtml(v.incurredBy || "")}</div>
+            </div>
+            <div class="v-sig-col">
+              <div class="v-sig-title">Recoverable from</div>
+              <div class="v-sig-name">${escapeHtml(v.recoverableFrom || "")}</div>
+            </div>
+            <div class="v-sig-col">
+              <div class="v-sig-title">Recommended by</div>
+              <div class="v-sig-name">${escapeHtml(v.recommendedBy || "")}</div>
+            </div>
+            <div class="v-sig-col">
+              <div class="v-sig-title">Authorized by</div>
+              <div class="v-sig-name">${escapeHtml(v.authorizedBy || "")}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="v-box">
+          <div class="v-pc-bottom-grid">
+            <div class="v-pc-atf-col">
+              <div class="v-sig-title" style="text-align:left;">Details of Account To Follows to be settled</div>
+              <div class="v-subcols-3">
+                <div class="v-subcol-item">
+                  <span class="v-subcol-hdr">Date</span>
+                  <span class="v-subcol-val">${escapeHtml(v.atfDate || "")}</span>
+                </div>
+                <div class="v-subcol-item">
+                  <span class="v-subcol-hdr">Voucher Number</span>
+                  <span class="v-subcol-val">${escapeHtml(v.atfVoucherNo || "")}</span>
+                </div>
+                <div class="v-subcol-item">
+                  <span class="v-subcol-hdr">Amount</span>
+                  <span class="v-subcol-val">${escapeHtml(v.atfAmount || "")}</span>
+                </div>
+              </div>
+            </div>
+            <div class="v-pc-mid-col"></div>
+            <div class="v-pc-recv-col">
+              <div class="v-sig-title">Cash Received</div>
+              <div class="v-sig-name">${escapeHtml(v.receivedBy || "")}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (isAdvance) {
+      mainBodyHtml = `
+        <div class="v-upper-split">
+          <div class="v-upper-left">
+            <div>
+              <div class="v-field-lbl">Details of Expenditure to be incurred :</div>
+              ${detailsBlockHtml}
+            </div>
+          </div>
+          <div class="v-finance-box">
+            <div class="v-finance-header">Finance Department use only</div>
+            <div class="v-finance-body">${escapeHtml(v.financeNote || "")}</div>
+          </div>
+        </div>
+
+        <div class="v-cashier-lbl">Cashier,</div>
+        <div class="v-box">
+          <div class="v-row-cell">
+            <div class="v-inline-field">
+              <span class="v-field-lbl">Please pay</span>
+              <span class="voucher-dotted-val">${escapeHtml(v.payeeName || "")}</span>
+            </div>
+          </div>
+          <div class="v-row-cell no-bottom-border">
+            <div class="v-inline-field">
+              <span class="v-field-lbl">Department</span>
+              <span class="voucher-dotted-val">${escapeHtml(v.department || "")}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="v-box">
+          <div class="v-amount-split no-bottom-border">
+            <div class="v-amount-words-cell">
+              <div class="v-amount-words-inline">
+                <span class="v-field-lbl">Sri Lankan Rupees</span>
+                <span class="voucher-dotted-val">${escapeHtml(wordsText)}</span>
+              </div>
+              <div class="voucher-dotted-val" style="min-height: 14px;"></div>
+            </div>
+            <div class="v-amount-lkr-cell">
+              <div class="v-lkr-row">
+                <span class="v-lkr-lbl">LKR.</span>
+                <span class="v-lkr-num">${escapeHtml(amtFormatted)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="v-box">
+          <div class="v-sig-grid-4">
+            <div class="v-sig-col">
+              <div class="v-sig-title">Cash Requested by</div>
+              <div class="v-sig-name">${escapeHtml(v.incurredBy || "")}</div>
+            </div>
+            <div class="v-sig-col">
+              <div class="v-sig-title">Cash Request Recommended by</div>
+              <div class="v-sig-name">${escapeHtml(v.recommendedBy || "")}</div>
+            </div>
+            <div class="v-sig-col">
+              <div class="v-sig-title">Payment Authorized by</div>
+              <div class="v-sig-name">${escapeHtml(v.authorizedBy || "")}</div>
+            </div>
+            <div class="v-sig-col">
+              <div class="v-sig-title">Cash Received</div>
+              <div class="v-sig-name">${escapeHtml(v.receivedBy || "")}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (isPayment) {
+      const payeeUpper = (v.payeeName || "").toUpperCase();
+      mainBodyHtml = `
+        <div class="v-pv-subrow">
+          <div class="v-pv-intro">
+            <div>The Accountant,</div>
+            <div>Please make payment as per the undermentioned particulars</div>
+          </div>
+          <div class="v-pv-mode-pill">
+            Payment Mode : <strong>${escapeHtml(v.paymentMode || "Bank Transfer / Cheque")}</strong>
+          </div>
+        </div>
+
+        <div class="v-box">
+          <div class="v-row-cell">
+            <div class="v-inline-field">
+              <span class="v-field-lbl">Payee's Name :</span>
+              <span class="voucher-dotted-val">${escapeHtml(payeeUpper)}</span>
+            </div>
+            <div class="v-sub-note">(In Block Letters as it should appear on the Cheque)</div>
+          </div>
+
+          <div class="v-row-cell">
+            <div class="v-field-lbl">Nature of / Reason for Payment :</div>
+            ${detailsBlockHtml}
+          </div>
+
+          <div class="v-amount-split">
+            <div class="v-amount-words-cell">
+              <div class="v-amount-words-inline">
+                <span class="v-field-lbl">Amount Payable : Sri Lankan Rupees</span>
+                <span class="voucher-dotted-val">${escapeHtml(wordsText)}</span>
+              </div>
+              <div class="voucher-dotted-val" style="min-height: 14px;"></div>
+            </div>
+            <div class="v-amount-lkr-cell">
+              <div class="v-lkr-row">
+                <span class="v-lkr-lbl">LKR.</span>
+                <span class="v-lkr-num">${escapeHtml(amtFormatted)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="v-supporting-bar">${supportingHtml}</div>
+
+          <div class="v-pv-mid-grid">
+            <div class="v-pv-mid-col v-pv-col-rec">
+              <div class="v-sig-title">Recoverable from</div>
+              <div class="v-sub-note">(If not Dept. to be charged)</div>
+              <div class="v-sig-name" style="padding-top: 8px;">${escapeHtml(v.recoverableFrom || "")}</div>
+            </div>
+            <div class="v-pv-mid-col v-pv-col-alloc">
+              <div class="v-sig-title">Accountant's Allocation Instructions</div>
+              <div class="v-subcols-3">
+                <div class="v-subcol-item">
+                  <span class="v-subcol-hdr">Ledger</span>
+                  <span class="v-subcol-val">${escapeHtml(v.allocLedger || "")}</span>
+                </div>
+                <div class="v-subcol-item">
+                  <span class="v-subcol-hdr">Account</span>
+                  <span class="v-subcol-val">${escapeHtml(v.allocAccount || "")}</span>
+                </div>
+                <div class="v-subcol-item">
+                  <span class="v-subcol-hdr">Amount</span>
+                  <span class="v-subcol-val">${escapeHtml(v.allocAmount || "")}</span>
+                </div>
+              </div>
+            </div>
+            <div class="v-pv-mid-col v-pv-col-bank">
+              <div class="v-sig-title" style="text-align:left;">Payee's Bank Details for Transfer</div>
+              <div class="v-kv-dot-row">
+                <span class="v-field-lbl">Bank:</span>
+                <span class="voucher-dotted-val">${escapeHtml(v.payeeBank || "")}</span>
+              </div>
+              <div class="v-kv-dot-row">
+                <span class="v-field-lbl">Branch:</span>
+                <span class="voucher-dotted-val">${escapeHtml(v.payeeBranch || "")}</span>
+              </div>
+              <div class="v-kv-dot-row">
+                <span class="v-field-lbl">Account No:</span>
+                <span class="voucher-dotted-val">${escapeHtml(v.payeeAccountNo || "")}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="v-pv-bottom-grid">
+            <div class="v-pv-sig-narrow">
+              <div class="v-sig-title">Payment Recommended by</div>
+              <div class="v-sig-name">${escapeHtml(v.recommendedBy || "")}</div>
+            </div>
+            <div class="v-pv-sig-narrow">
+              <div class="v-sig-title">Payment Authorized by</div>
+              <div class="v-sig-name">${escapeHtml(v.authorizedBy || "")}</div>
+            </div>
+            <div class="v-pv-tx-col">
+              <div class="v-sig-title">Details of Cheque / Transfer</div>
+              <div class="v-kv-dot-row">
+                <span class="v-field-lbl">Bank :</span>
+                <span class="voucher-dotted-val">${escapeHtml(v.txBank || "")}</span>
+              </div>
+              <div class="v-kv-dot-row">
+                <span class="v-field-lbl">Branch :</span>
+                <span class="voucher-dotted-val">${escapeHtml(v.txBranch || "")}</span>
+              </div>
+              <div class="v-kv-dot-row">
+                <span class="v-field-lbl">Account No :</span>
+                <span class="voucher-dotted-val">${escapeHtml(v.txAccountNo || "")}</span>
+              </div>
+              <div class="v-kv-dot-row">
+                <span class="v-field-lbl">Transfer Ref / Cheque No :</span>
+                <span class="voucher-dotted-val">${escapeHtml(v.txRefChequeNo || "")}</span>
+              </div>
+            </div>
+            <div class="v-pv-sig-last">
+              <div class="v-sig-title">Cheque Signed or Transfer done by</div>
+              <div class="v-sig-name">${escapeHtml(v.receivedBy || "")}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="voucher-sheet-frame">
+        ${stubHtml}
+        <div class="voucher-main${showStub ? '' : ' no-stub'}">
+          ${mainHeaderHtml}
+          ${mainBodyHtml}
+        </div>
+      </div>
+    `;
   }
 
   function formatDate(dStr) {
@@ -2237,12 +3063,18 @@
       try {
         const imported = JSON.parse(event.target.result);
         invoiceData = Object.assign({}, defaultInvoiceData, imported);
-        if (!invoiceData.docType || invoiceData.docType === "DELIVERY ORDER") {
+        if (!invoiceData.docType || invoiceData.docType === "DELIVERY ORDER" || invoiceData.docType === "BILL OF QUANTITY") {
           invoiceData.docType = "PROFORMA INVOICE";
           if (invoiceData.meta && invoiceData.meta.refNo && invoiceData.meta.refNo.startsWith("EPEDO")) {
             invoiceData.meta.refNo = generateRefNumber(invoiceData.docType, invoiceData.meta.date, invoiceData.meta.refSeq);
           }
+        } else if (invoiceData.docType === "I OWE YOU / DEBT NOTE") {
+          invoiceData.docType = "IOU / DEBT NOTE";
         }
+        if (invoiceData.meta && invoiceData.meta.refNo && /^EPEIO(?!U)/.test(invoiceData.meta.refNo)) {
+          invoiceData.meta.refNo = invoiceData.meta.refNo.replace(/^EPEIO/, "EPEIOU");
+        }
+        invoiceData.customer = Object.assign({}, defaultInvoiceData.customer, invoiceData.customer || {});
 
         // Migrate legacy banks object {bank1, bank2, bank3} to array if imported
         if (invoiceData.banks && !Array.isArray(invoiceData.banks)) {
@@ -2285,6 +3117,12 @@
         invoiceData.po = Object.assign({}, defaultInvoiceData.po, invoiceData.po || {});
         invoiceData.pr = Object.assign({}, defaultInvoiceData.pr, invoiceData.pr || {});
         invoiceData.iou = Object.assign({}, defaultInvoiceData.iou, invoiceData.iou || {});
+        invoiceData.voucher = Object.assign({}, defaultInvoiceData.voucher, invoiceData.voucher || {});
+        invoiceData.settings = Object.assign({}, defaultInvoiceData.settings, imported.settings || {});
+        invoiceData.settings.voucherBgImagePath = "assets/BK.jpg";
+        if (invoiceData.settings.showVoucherBackground === undefined) {
+          invoiceData.settings.showVoucherBackground = true;
+        }
         if (!invoiceData.logistics || typeof invoiceData.logistics !== "object") {
           invoiceData.logistics = {};
         }
