@@ -50,7 +50,7 @@
     <aside class="editor-sidebar no-print">
       <div class="editor-header">
         <h2 id="editorHeaderTitle">Document Editor</h2>
-        <button type="button" class="btn btn-sm btn-primary btn-pill" onclick="window.EximiusApp.addItem()">+ Add
+        <button type="button" class="btn btn-sm btn-primary btn-pill" id="btnHeaderAddItem" onclick="window.EximiusApp.addItem()">+ Add
           Item</button>
       </div>
 
@@ -78,8 +78,10 @@
                 <option value="GOODS TRANSFER NOTE">10. GOODS TRANSFER NOTE</option>
                 <option value="GOODS ISSUANCE NOTE">11. GOODS ISSUANCE NOTE</option>
                 <option value="MATERIAL REQUEST FORM">12. MATERIAL REQUEST FORM</option>
-                <option value="BILL OF QUANTITY">13. BILL OF QUANTITY</option>
-                <option value="I OWE YOU / DEBT NOTE">14. I OWE YOU / DEBT NOTE</option>
+                <option value="IOU / DEBT NOTE">13. IOU / DEBT NOTE</option>
+                <option value="PETTY CASH VOUCHER">14. PETTY CASH VOUCHER</option>
+                <option value="ADVANCE PAYMENT VOUCHER">15. ADVANCE PAYMENT VOUCHER</option>
+                <option value="PAYMENT VOUCHER">16. PAYMENT VOUCHER</option>
               </select>
             </div>
             <div class="form-row">
@@ -114,13 +116,17 @@
               <label id="lblCustName">Customer Name :</label>
               <input type="text" id="inputCustName" placeholder="Client or Company Name">
             </div>
-            <div class="form-group">
+            <div class="form-group" id="custVatGroup">
               <label>VAT Registration No :</label>
               <input type="text" id="inputCustVat" placeholder="e.g. 102938475-7000">
             </div>
-            <div class="form-group">
+            <div class="form-group" id="custAddressGroup">
               <label>Address :</label>
               <textarea id="inputCustAddress" rows="2" placeholder="Billing / Site Address"></textarea>
+            </div>
+            <div class="form-group" id="custRequestedByGroup" style="display: none;">
+              <label>Name of the Requested By :</label>
+              <input type="text" id="inputCustRequestedBy" placeholder="e.g. Project Engineer">
             </div>
             <div class="form-row">
               <div class="form-group">
@@ -136,9 +142,9 @@
         </div>
 
         <!-- 3. Line Items Editor -->
-        <div class="card-section">
+        <div class="card-section" id="sectionLineItems">
           <div class="card-title-bar">
-            <h3>Products &amp; Services</h3>
+            <h3 id="lineItemsCardTitle">Products &amp; Services</h3>
             <button type="button" class="btn btn-sm btn-outline" onclick="window.EximiusApp.addItem()">+ Add
               Row</button>
           </div>
@@ -358,8 +364,8 @@
                 <input type="text" id="inputPrOrigRef" placeholder="e.g. EPEPO261206-01">
               </div>
               <div class="form-group">
-                <label>GRN / Delivery Note Ref :</label>
-                <input type="text" id="inputPrGrnRef" placeholder="e.g. GRN-2026-104">
+                <label>Receiving / Delivery Ref :</label>
+                <input type="text" id="inputPrGrnRef" placeholder="e.g. GR-2026-104">
               </div>
             </div>
             <div class="form-row">
@@ -378,22 +384,26 @@
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Contact Person :</label>
-                <input type="text" id="inputPrContact" placeholder="Name / Phone No">
+                <label>Return By :</label>
+                <input type="text" id="inputPrReturnBy" placeholder="Name / Department">
               </div>
               <div class="form-group">
                 <label>Return Date :</label>
                 <input type="text" id="inputPrReturnDate" placeholder="e.g. 06/12/2026">
               </div>
             </div>
+            <div class="form-group">
+              <label>Vehicle / Courier No :</label>
+              <input type="text" id="inputPrVehicle" placeholder="e.g. WP CAB-4821">
+            </div>
             <div class="form-row">
-              <div class="form-group" style="flex: 1.4;">
-                <label>Return / Pickup Address :</label>
-                <textarea id="inputPrAddress" rows="2" placeholder="Warehouse / Supplier return address"></textarea>
+              <div class="form-group">
+                <label>Name of the Driver :</label>
+                <input type="text" id="inputPrDriverName" placeholder="e.g. A. M. Sunil Fernando">
               </div>
-              <div class="form-group" style="flex: 1;">
-                <label>Vehicle / Courier No :</label>
-                <input type="text" id="inputPrVehicle" placeholder="e.g. WP CAB-4821">
+              <div class="form-group">
+                <label>NIC / DL of the Driver :</label>
+                <input type="text" id="inputPrDriverNic" placeholder="e.g. 198421004589 / B3491029">
               </div>
             </div>
             <div class="form-group">
@@ -419,10 +429,10 @@
           </div>
         </div>
 
-        <!-- 11. I Owe You / Debt Note Details -->
+        <!-- 11. IOU / Debt Note Details -->
         <div class="card-section" id="sectionIouDetails" style="display: none;">
           <div class="card-title-bar">
-            <h3>I Owe You / Debt Note Details</h3>
+            <h3>IOU / Debt Note Details</h3>
           </div>
           <div class="card-body">
             <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">1. Debtor Details</div>
@@ -457,7 +467,7 @@
               <input type="text" id="inputIouAmountWords" placeholder="Auto-generated from Total Debt">
             </div>
 
-            <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 4px;">4. I Owe You Details</div>
+            <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 4px;">4. IOU Details</div>
             <div class="form-row">
               <div class="form-group">
                 <label>Expected Repayment Date :</label>
@@ -513,6 +523,194 @@
                 </select>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- 12. Voucher Details (Petty Cash, Advance Payment, Payment Voucher) -->
+        <div class="card-section" id="sectionVoucherDetails" style="display: none;">
+          <div class="card-title-bar">
+            <h3 id="voucherCardTitle">Voucher Details</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-row" id="voucherDeptPayeeRow">
+              <div class="form-group" id="voucherDeptGroup">
+                <label>Department :</label>
+                <input type="text" id="inputVoucherDept" placeholder="e.g. Engineering / Operations">
+              </div>
+              <div class="form-group" id="voucherPayeeGroup">
+                <label id="lblVoucherPayee">Payable To / Payee Name :</label>
+                <input type="text" id="inputVoucherPayee" placeholder="e.g. K. M. Ruwan Perera">
+              </div>
+            </div>
+
+            <div class="form-group" id="voucherPaymentModeGroup" style="display: none;">
+              <label>Payment Mode :</label>
+              <select id="inputVoucherPaymentMode">
+                <option value="Bank Transfer / Cheque">Bank Transfer / Cheque</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label id="lblVoucherNatureSummary">Nature of Expenditure (For Stub) :</label>
+              <input type="text" id="inputVoucherNatureSummary" placeholder="Short summary for left stub">
+            </div>
+
+            <div class="form-group">
+              <label id="lblVoucherDetails">Details of Expenditure :</label>
+              <textarea id="inputVoucherDetails" rows="3" placeholder="Enter expenditure details..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Amount (LKR) :</label>
+              <input type="number" id="inputVoucherAmount" step="0.01" min="0" placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+              <label>Amount in Words (Sri Lankan Rupees - blank for auto) :</label>
+              <input type="text" id="inputVoucherAmountWords" placeholder="Auto-generated from LKR amount">
+            </div>
+
+            <div class="form-group" id="voucherSupportingGroup">
+              <label>Supporting Voucher(s) Status :</label>
+              <select id="inputVoucherSupportingStatus">
+                <option value="">Blank (Print all options for manual tick)</option>
+                <option value="To Be Retained">To Be Retained</option>
+                <option value="To Be Returned">To Be Returned</option>
+                <option value="Not Available">Not Available</option>
+              </select>
+            </div>
+
+            <div class="form-row" id="voucherRecoverableFinanceRow">
+              <div class="form-group" id="voucherRecoverableGroup">
+                <label>Recoverable From :</label>
+                <input type="text" id="inputVoucherRecoverable" placeholder="e.g. Dept / Project / Client">
+              </div>
+              <div class="form-group" id="voucherFinanceGroup">
+                <label>Finance Dept Use Only (Optional) :</label>
+                <input type="text" id="inputVoucherFinanceNote" placeholder="Leave blank for manual stamp/notes">
+              </div>
+            </div>
+
+            <!-- Payment Voucher: Accountant Allocation & Payee Bank Details -->
+            <div id="voucherPvAllocBankGroup" style="display: none; flex-direction: column; gap: 10px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Accountant's Allocation Instructions</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Ledger :</label>
+                  <input type="text" id="inputVoucherAllocLedger" placeholder="Ledger">
+                </div>
+                <div class="form-group">
+                  <label>Account :</label>
+                  <input type="text" id="inputVoucherAllocAccount" placeholder="Account">
+                </div>
+                <div class="form-group">
+                  <label>Amount :</label>
+                  <input type="text" id="inputVoucherAllocAmount" placeholder="Amount">
+                </div>
+              </div>
+
+              <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Payee's Bank Details for Transfer</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Bank :</label>
+                  <input type="text" id="inputVoucherPayeeBank" placeholder="Bank Name">
+                </div>
+                <div class="form-group">
+                  <label>Branch :</label>
+                  <input type="text" id="inputVoucherPayeeBranch" placeholder="Branch">
+                </div>
+                <div class="form-group">
+                  <label>Account No :</label>
+                  <input type="text" id="inputVoucherPayeeAccNo" placeholder="Account No">
+                </div>
+              </div>
+
+              <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Details of Cheque / Transfer</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Bank :</label>
+                  <input type="text" id="inputVoucherTxBank" placeholder="Company Bank">
+                </div>
+                <div class="form-group">
+                  <label>Branch :</label>
+                  <input type="text" id="inputVoucherTxBranch" placeholder="Branch">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Account No :</label>
+                  <input type="text" id="inputVoucherTxAccNo" placeholder="Account No">
+                </div>
+                <div class="form-group">
+                  <label>Transfer Ref / Cheque No :</label>
+                  <input type="text" id="inputVoucherTxRef" placeholder="Ref / Cheque No">
+                </div>
+              </div>
+            </div>
+
+            <!-- Petty Cash: Account To Follow Settlement -->
+            <div id="voucherAtfSettleGroup" style="display: none; flex-direction: column; gap: 10px;">
+              <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Details of Account To Follows to be Settled</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Date :</label>
+                  <input type="text" id="inputVoucherAtfDate" placeholder="DD/MM/YYYY">
+                </div>
+                <div class="form-group">
+                  <label>Voucher Number :</label>
+                  <input type="text" id="inputVoucherAtfNo" placeholder="Voucher No">
+                </div>
+                <div class="form-group">
+                  <label>Amount :</label>
+                  <input type="text" id="inputVoucherAtfAmount" placeholder="Amount">
+                </div>
+              </div>
+            </div>
+
+            <!-- Signature Names (Optional) -->
+            <div style="font-size: 11.5px; font-weight: 700; color: #003b71; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Approval &amp; Signature Names (Optional)</div>
+            <div class="form-row">
+              <div class="form-group" id="voucherIncurredGroup">
+                <label id="lblVoucherFirstSig">Expenditure Incurred By :</label>
+                <input type="text" id="inputVoucherIncurredBy" placeholder="Leave blank to sign manually">
+              </div>
+              <div class="form-group">
+                <label>Recommended By :</label>
+                <input type="text" id="inputVoucherRecommendedBy" placeholder="Leave blank to sign manually">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Authorized By :</label>
+                <input type="text" id="inputVoucherAuthorizedBy" placeholder="Leave blank to sign manually">
+              </div>
+              <div class="form-group">
+                <label id="lblVoucherLastSig">Cash Received By :</label>
+                <input type="text" id="inputVoucherReceivedBy" placeholder="Leave blank to sign manually">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 13. Voucher Layout & Background -->
+        <div class="card-section" id="sectionVoucherSettings" style="display: none;">
+          <div class="card-title-bar">
+            <h3>Voucher Layout &amp; Background</h3>
+          </div>
+          <div class="card-body">
+            <label class="switch-label">
+              <input type="checkbox" id="chkVoucherStub" class="switch-input" checked>
+              <span class="switch-slider"></span>
+              <span>Show Left Counterfoil Stub</span>
+            </label>
+            <label class="switch-label">
+              <input type="checkbox" id="chkVoucherBg" class="switch-input" checked>
+              <span class="switch-slider"></span>
+              <span>Enable Custom Voucher Background</span>
+            </label>
           </div>
         </div>
 
@@ -584,19 +782,24 @@
               <section class="customer-section" id="customerSectionPreview">
                 <div class="customer-grid">
                   <div class="customer-row">
-                    <div class="customer-label">Name</div>
+                    <div class="customer-label" id="prevCustNameLabel">Name</div>
                     <div class="customer-colon">:</div>
                     <div class="customer-val" id="prevCustName"></div>
                   </div>
-                  <div class="customer-row">
+                  <div class="customer-row" id="custVatPreviewRow">
                     <div class="customer-label">VAT No</div>
                     <div class="customer-colon">:</div>
                     <div class="customer-val" id="prevCustVat"></div>
                   </div>
-                  <div class="customer-row">
+                  <div class="customer-row" id="custAddressPreviewRow">
                     <div class="customer-label">Address</div>
                     <div class="customer-colon">:</div>
                     <div class="customer-val" id="prevCustAddress"></div>
+                  </div>
+                  <div class="customer-row" id="custRequestedByPreviewRow" style="display: none;">
+                    <div class="customer-label">Name of the Requested By</div>
+                    <div class="customer-colon">:</div>
+                    <div class="customer-val" id="prevCustRequestedBy"></div>
                   </div>
                   <div class="customer-row">
                     <div class="customer-label">Phone No</div>
@@ -674,9 +877,9 @@
                     <tr>
                       <th class="col-no">NO</th>
                       <th class="col-desc">DESCRIPTION</th>
-                      <th class="col-unit">UNIT</th>
                       <th class="col-rate">RATE</th>
                       <th class="col-qty">QTY</th>
+                      <th class="col-unit">UNIT</th>
                       <th class="col-amount">AMOUNT</th>
                     </tr>
                   </thead>
@@ -923,7 +1126,7 @@
                     <div class="po-meta-val" id="prevPrOrigRef"></div>
                   </div>
                   <div class="po-meta-row">
-                    <div class="po-meta-label">GRN / Delivery Ref</div>
+                    <div class="po-meta-label">Receiving / Delivery Ref</div>
                     <div class="po-meta-colon">:</div>
                     <div class="po-meta-val" id="prevPrGrnRef"></div>
                   </div>
@@ -950,14 +1153,9 @@
 
                 <div class="po-delivery-grid">
                   <div class="po-meta-row">
-                    <div class="po-meta-label">Contact Person</div>
+                    <div class="po-meta-label">Return By</div>
                     <div class="po-meta-colon">:</div>
-                    <div class="po-meta-val" id="prevPrContact"></div>
-                  </div>
-                  <div class="po-meta-row">
-                    <div class="po-meta-label">Return / Pickup Addr</div>
-                    <div class="po-meta-colon">:</div>
-                    <div class="po-meta-val" id="prevPrAddress"></div>
+                    <div class="po-meta-val" id="prevPrReturnBy"></div>
                   </div>
                   <div class="po-meta-row">
                     <div class="po-meta-label">Return Date</div>
@@ -968,6 +1166,16 @@
                     <div class="po-meta-label">Vehicle / Courier No</div>
                     <div class="po-meta-colon">:</div>
                     <div class="po-meta-val" id="prevPrVehicle"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">Name of the Driver</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrDriverName"></div>
+                  </div>
+                  <div class="po-meta-row">
+                    <div class="po-meta-label">NIC / DL of the Driver</div>
+                    <div class="po-meta-colon">:</div>
+                    <div class="po-meta-val" id="prevPrDriverNic"></div>
                   </div>
                 </div>
 
@@ -987,12 +1195,16 @@
                   <div class="po-note-title">Note:</div>
                   <div class="po-note-content" id="prevLogisticsNote"></div>
                 </div>
+                <div class="logistics-signature-block" id="prevLogisticsSignatureBlock" style="display: none;">
+                  <div class="logistics-sig-line"></div>
+                  <div class="logistics-sig-label" id="prevLogisticsSignatureLabel">Signature</div>
+                </div>
               </section>
 
-              <!-- IOU Bottom Sections (4. I Owe You Details, 5. Terms & Conditions, 6. Signatures, Office Use Only) -->
+              <!-- IOU Bottom Sections (4. IOU Details, 5. Terms & Conditions, 6. Signatures, Office Use Only) -->
               <section class="iou-bottom-section" id="iouBottomSection" style="display: none;">
                 <div class="iou-subblock">
-                  <div class="iou-banner"><span class="iou-banner-accent"></span>4. I OWE YOU DETAILS</div>
+                  <div class="iou-banner"><span class="iou-banner-accent"></span>4. IOU DETAILS</div>
                   <div class="iou-ack-text">
                     I hereby acknowledge that I owe the above-mentioned amount to <strong>Eximius Power and Energy (Private) Limited</strong>
                     and agree to repay the full amount on or before the agreed repayment date.
@@ -1065,6 +1277,11 @@
                     <span class="iou-chk-item"><span class="iou-chk-box" id="chkIouSettled"></span> Fully Settled</span>
                   </div>
                 </div>
+              </section>
+
+              <!-- Voucher Formats Preview Container (Petty Cash, Advance Payment, Payment Voucher) -->
+              <section class="voucher-preview-section" id="voucherPreviewSection" style="display: none;">
+                <!-- Populated dynamically via app.js -->
               </section>
 
             </div>
