@@ -291,21 +291,21 @@
   font-weight: 500;
 }
 
-/* Delivery Note Columns (NO, ITEM, MODEL, QTY, SERIAL NUMBERS) */
+/* Delivery Note Columns (NO, ITEM, MODEL, QTY, UNIT, SERIAL NUMBERS) */
 .col-dn-no {
   width: 5.5%;
   text-align: center;
 }
 
 .col-dn-item {
-  width: 22.5%;
+  width: 20.5%;
   text-align: left;
   word-break: break-word;
   line-height: 1.32;
 }
 
 .col-dn-model {
-  width: 22%;
+  width: 21%;
   text-align: left;
   word-break: break-word;
   line-height: 1.32;
@@ -318,8 +318,13 @@
   font-weight: 600;
 }
 
+.col-dn-unit {
+  width: 8%;
+  text-align: center;
+}
+
 .col-dn-serial {
-  width: 43%;
+  width: 38%;
   text-align: left;
   word-break: break-word;
   line-height: 1.32;
@@ -802,7 +807,30 @@
 }
 
 .logistics-grid .po-meta-label {
-  width: 155px;
+  width: 170px;
+}
+
+.logistics-signature-block {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-right: 8px;
+}
+
+.logistics-sig-line {
+  width: 195px;
+  border-bottom: 1px dotted #333333;
+  height: 22px;
+  margin-bottom: 4px;
+}
+
+.logistics-sig-label {
+  width: 195px;
+  text-align: center;
+  font-size: 8.8px;
+  font-weight: 700;
+  color: #222222;
 }
 
 /* ---------------------------------------------------------
@@ -1112,6 +1140,693 @@
 }
 
 /* ---------------------------------------------------------
+   VOUCHER FORMATS (PETTY CASH, ADVANCE PAYMENT, PAYMENT VOUCHER)
+   Uses assets/BK.jpg directly (toggleable via Enable Custom Voucher Background).
+   --------------------------------------------------------- */
+.a4-sheet.voucher-sheet-mode {
+  /* Half-A4 size (210mm x 148mm) — prints on top half of A4 or A5 Landscape */
+  height: 148mm;
+  min-height: 148mm;
+  background-image: url('../assets/BK.jpg') !important;
+  background-color: #ffffff;
+  background-size: 210mm 148mm !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
+
+.a4-sheet.voucher-sheet-mode .a4-bg-layer {
+  height: 148mm !important;
+}
+
+.a4-sheet.voucher-sheet-mode.no-voucher-bg {
+  background-image: none !important;
+}
+
+.a4-sheet.voucher-sheet-mode.no-voucher-bg .a4-bg-layer {
+  display: none !important;
+}
+
+.a4-sheet.voucher-sheet-mode .invoice-body {
+  /* Bottom 96px clearance keeps voucher cleanly above AlphaESS/SINENG footer in BK.jpg */
+  padding: 16px 24px 96px 24px;
+}
+
+.voucher-preview-section {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+.voucher-sheet-frame {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  color: #1a1a1a;
+  font-family: var(--inv-font);
+  background: transparent;
+}
+
+/* Left Counterfoil Stub */
+.voucher-stub {
+  width: 162px;
+  flex-shrink: 0;
+  padding: 6px 12px 6px 2px;
+  border-right: 1.5px dashed #777777;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 8.6px;
+  line-height: 1.35;
+}
+
+.voucher-stub-header {
+  margin-bottom: 10px;
+}
+
+.voucher-stub-company {
+  font-size: 8.4px;
+  font-weight: 800;
+  color: #111111;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+
+.voucher-stub-title {
+  font-size: 9px;
+  font-weight: 700;
+  color: #111111;
+  text-decoration: underline;
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+
+.voucher-stub-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.v-stub-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v-stub-inline {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.v-stub-lbl {
+  font-weight: 600;
+  color: #222222;
+  white-space: nowrap;
+}
+
+.v-stub-line {
+  flex: 1;
+  min-height: 12px;
+  border-bottom: 1px dotted #555555;
+  font-weight: 500;
+  color: #111111;
+  padding: 0 2px;
+  word-break: break-word;
+}
+
+.v-stub-multiline {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v-stub-multiline-text {
+  min-height: 44px;
+  border-bottom: 1px dotted #555555;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 13px,
+    #777777 13px,
+    #777777 14px
+  );
+  background-size: 100% 14px;
+  line-height: 14px;
+  font-size: 8.3px;
+  color: #111111;
+  word-break: break-word;
+}
+
+.v-stub-amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.v-stub-lkr {
+  font-weight: 800;
+  font-size: 8.8px;
+}
+
+.voucher-stub-no {
+  margin-top: 12px;
+  text-align: center;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #111111;
+}
+
+/* Right Main Voucher */
+.voucher-main {
+  flex: 1;
+  padding: 6px 2px 6px 14px;
+  display: flex;
+  flex-direction: column;
+  font-size: 9px;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.voucher-main.no-stub {
+  padding-left: 2px;
+}
+
+.voucher-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.voucher-logo-wrap {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.voucher-logo-img {
+  height: 30px;
+  width: auto;
+  max-width: 145px;
+  object-fit: contain;
+  display: block;
+}
+
+.voucher-title-block {
+  flex: 1;
+  text-align: center;
+}
+
+.voucher-doc-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #111111;
+  text-decoration: underline;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 0 0 2px 0;
+}
+
+.voucher-company-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #1a1a1a;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.voucher-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  gap: 12px;
+}
+
+.voucher-date-group {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 185px;
+}
+
+.voucher-meta-lbl {
+  font-weight: 600;
+  color: #222222;
+}
+
+.voucher-dotted-val {
+  flex: 1;
+  min-height: 12px;
+  border-bottom: 1px dotted #555555;
+  padding: 0 3px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.voucher-no-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.voucher-no-val {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #111111;
+}
+
+/* Upper Split: Details (Left) + Finance Use Only Box (Right) */
+.v-upper-split {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  align-items: stretch;
+}
+
+.v-upper-left {
+  flex: 1.75;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.v-inline-field {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.v-field-lbl {
+  font-weight: 600;
+  color: #222222;
+  white-space: nowrap;
+}
+
+.v-sub-note {
+  font-size: 7.4px;
+  color: #444444;
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+.v-lined-area {
+  min-height: 51px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 16px,
+    #777777 16px,
+    #777777 17px
+  );
+  background-size: 100% 17px;
+  line-height: 17px;
+  font-size: 8.8px;
+  color: #111111;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding-top: 1px;
+}
+
+.v-lined-area-sm {
+  min-height: 34px;
+}
+
+/* Compact Expense Particulars Table inside Details */
+.v-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.2px;
+  margin-top: 3px;
+}
+
+.v-items-table th {
+  background: #f1f5f9;
+  color: #111111;
+  font-weight: 700;
+  border: 1px solid #666666;
+  padding: 2.5px 4px;
+  text-align: left;
+  font-size: 7.8px;
+  text-transform: uppercase;
+}
+
+.v-items-table td {
+  border: 1px solid #777777;
+  padding: 2.5px 4px;
+  vertical-align: top;
+  color: #111111;
+}
+
+.v-items-table .v-col-num {
+  width: 24px;
+  text-align: center;
+}
+
+.v-items-table .v-col-qty {
+  width: 36px;
+  text-align: center;
+}
+
+.v-items-table .v-col-amt {
+  width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.v-finance-box {
+  flex: 1;
+  border: 1.2px solid #444444;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  min-height: 76px;
+  overflow: hidden;
+}
+
+.v-finance-header {
+  border-bottom: 1px solid #444444;
+  padding: 3px 6px;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-align: center;
+  color: #111111;
+}
+
+.v-finance-body {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 8.3px;
+  color: #222222;
+  white-space: pre-wrap;
+}
+
+/* Rounded Bordered Voucher Cards */
+.v-box {
+  border: 1.2px solid #444444;
+  border-radius: 6px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.v-box + .v-box {
+  margin-top: 8px;
+}
+
+.v-supporting-bar {
+  border-bottom: 1px solid #555555;
+  padding: 3.5px 8px;
+  text-align: center;
+  font-size: 8.4px;
+  font-weight: 700;
+  color: #111111;
+}
+
+.v-opt-active {
+  text-decoration: underline;
+  font-weight: 900;
+  background: rgba(0, 59, 113, 0.08);
+  padding: 0 3px;
+  border-radius: 2px;
+}
+
+.v-opt-muted {
+  color: #666666;
+  font-weight: 500;
+}
+
+.v-amount-split {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #555555;
+}
+
+.v-amount-split.no-bottom-border {
+  border-bottom: none;
+}
+
+.v-amount-words-cell {
+  flex: 3.1;
+  padding: 5px 8px;
+  border-right: 1px solid #555555;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v-amount-words-inline {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.v-amount-lkr-cell {
+  flex: 1;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.v-lkr-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.v-lkr-lbl {
+  font-weight: 700;
+  font-size: 9px;
+}
+
+.v-lkr-num {
+  font-weight: 800;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: #111111;
+}
+
+.v-row-cell {
+  padding: 5px 8px;
+  border-bottom: 1px solid #555555;
+}
+
+.v-row-cell.no-bottom-border {
+  border-bottom: none;
+}
+
+/* 4-Column Signature Grid */
+.v-sig-grid-4 {
+  display: flex;
+  align-items: stretch;
+}
+
+.v-sig-col {
+  flex: 1;
+  padding: 4px 6px 6px 6px;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid #555555;
+}
+
+.v-sig-col:last-child {
+  border-right: none;
+}
+
+.v-sig-title {
+  font-size: 8.3px;
+  font-weight: 600;
+  text-align: center;
+  color: #111111;
+  line-height: 1.25;
+}
+
+.v-sig-name {
+  font-size: 8.2px;
+  font-weight: 600;
+  text-align: center;
+  color: #222222;
+  padding-top: 16px;
+}
+
+/* Petty Cash Bottom 3-Column Box */
+.v-pc-bottom-grid {
+  display: flex;
+  align-items: stretch;
+  min-height: 54px;
+}
+
+.v-pc-atf-col {
+  flex: 1.55;
+  padding: 4px 7px;
+  border-right: 1px solid #555555;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.v-pc-mid-col {
+  flex: 1.1;
+  padding: 4px 7px;
+  border-right: 1px solid #555555;
+}
+
+.v-pc-recv-col {
+  flex: 1;
+  padding: 4px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.v-subcols-3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 8px;
+  margin-top: 2px;
+}
+
+.v-subcol-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.v-subcol-hdr {
+  text-decoration: underline;
+  font-weight: 600;
+  color: #222222;
+}
+
+.v-subcol-val {
+  font-weight: 500;
+  color: #111111;
+  text-align: center;
+}
+
+/* Advance Payment Cashier Label */
+.v-cashier-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  color: #111111;
+  margin-bottom: 3px;
+}
+
+/* Payment Voucher Header Sub-row */
+.v-pv-subrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.v-pv-intro {
+  font-size: 8.8px;
+  line-height: 1.35;
+  color: #111111;
+}
+
+.v-pv-mode-pill {
+  border: 1.2px solid #444444;
+  border-radius: 6px;
+  padding: 3.5px 9px;
+  font-size: 8.4px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #111111;
+}
+
+/* Payment Voucher 3-Column Allocation / Bank Row */
+.v-pv-mid-grid {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #555555;
+}
+
+.v-pv-mid-col {
+  padding: 4px 7px;
+  border-right: 1px solid #555555;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 8.2px;
+}
+
+.v-pv-mid-col:last-child {
+  border-right: none;
+}
+
+.v-pv-col-rec {
+  flex: 0.95;
+  text-align: center;
+}
+
+.v-pv-col-alloc {
+  flex: 1.2;
+}
+
+.v-pv-col-bank {
+  flex: 1.25;
+}
+
+.v-kv-dot-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 8.1px;
+}
+
+.v-pv-bottom-grid {
+  display: flex;
+  align-items: stretch;
+  min-height: 72px;
+}
+
+.v-pv-sig-narrow {
+  flex: 0.85;
+  padding: 5px 6px;
+  border-right: 1px solid #555555;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.v-pv-tx-col {
+  flex: 1.55;
+  padding: 5px 8px;
+  border-right: 1px solid #555555;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v-pv-sig-last {
+  flex: 0.85;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* ---------------------------------------------------------
    FOOTER SECTION: Note, Partner Logos & Partner Notice
    (Hidden in HTML as it is pre-printed in background.jpg)
    --------------------------------------------------------- */
@@ -1193,6 +1908,38 @@
     background-repeat: no-repeat !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .a4-sheet.voucher-sheet-mode {
+    height: 148mm !important;
+    min-height: 148mm !important;
+    max-height: 148mm !important;
+    background-image: url('../assets/BK.jpg') !important;
+    background-size: 210mm 148mm !important;
+    background-color: #ffffff !important;
+  }
+
+  .a4-sheet.voucher-sheet-mode.no-voucher-bg {
+    background-image: none !important;
+  }
+
+  .a4-sheet.voucher-sheet-mode .a4-bg-layer {
+    height: 148mm !important;
+  }
+
+  .a4-sheet.voucher-sheet-mode.no-voucher-bg .a4-bg-layer {
+    display: none !important;
+  }
+
+  html:has(body.voucher-print-mode),
+  body.voucher-print-mode,
+  body.voucher-print-mode .app-container,
+  body.voucher-print-mode .preview-panel,
+  body.voucher-print-mode .preview-scroll-viewport,
+  body.voucher-print-mode .a4-transform-box,
+  body.voucher-print-mode .invoice-wrapper {
+    height: 148mm !important;
+    max-height: 148mm !important;
   }
 
   .a4-bg-layer {
